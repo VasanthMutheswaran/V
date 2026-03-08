@@ -1,0 +1,14 @@
+package com.proctoring.repository;
+
+import com.proctoring.model.AssessmentCandidate;
+import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.stereotype.Repository;
+
+import java.util.Optional;
+
+@Repository
+public interface AssessmentCandidateRepository extends JpaRepository<AssessmentCandidate, Long> {
+    Optional<AssessmentCandidate> findByTestToken(String testToken);
+
+    Optional<AssessmentCandidate> findByAssessmentIdAndCandidateId(Long assessmentId, Long candidateId);
+}

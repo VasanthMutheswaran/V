@@ -1,0 +1,11 @@
+package com.proctoring.repository;
+
+import com.proctoring.model.QuizAnswer;
+import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.stereotype.Repository;
+import java.util.List;
+
+@Repository
+public interface QuizAnswerRepository extends JpaRepository<QuizAnswer, Long> {
+    List<QuizAnswer> findBySessionId(Long sessionId);
+}
