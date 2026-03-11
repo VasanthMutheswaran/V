@@ -69,7 +69,12 @@ You need to have **three terminals** open to run everything at once:
 ### **Terminal 1: Backend**
 ```bash
 cd backend
-./mvnw spring-boot:run
+# For Windows (PowerShell/CMD):
+.\mvnw spring-boot:run
+# OR if you have Maven installed globally:
+mvn spring-boot:run
+# OR use the full path provided by your system if the above fails:
+# & "path\to\mvn.cmd" spring-boot:run
 ```
 
 ### **Terminal 2: AI Module**
