@@ -34,7 +34,7 @@ logging.basicConfig(level=logging.INFO)
 logger = logging.getLogger(__name__)
 
 # Configure Gemini
-GEMINI_API_KEY = os.environ.get("GEMINI_API_KEY", "AIzaSyCxKNFUjFtO0N9bs-fHmUkst3Vnzo51LeU")
+GEMINI_API_KEY = os.environ.get("GEMINI_API_KEY", "AIzaSyBJbfGMSSiSqxCNgSL0LCvFbn2SQN9pUVg")
 genai.configure(api_key=GEMINI_API_KEY)
 
 # Initialize detectors

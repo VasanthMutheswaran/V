@@ -7,6 +7,8 @@ import java.util.Map;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.core.ParameterizedTypeReference;
+import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -72,10 +74,14 @@ public class AssessmentService {
             String url = aiMonitorUrl + "/generate";
             System.out.println("DEBUG: POSTing to AI Service: " + url);
 
-            Map result = restTemplate.postForObject(url, requestEntity, Map.class);
+            ParameterizedTypeReference<Map<String, Object>> responseType = new ParameterizedTypeReference<Map<String, Object>>() {
+            };
+            ResponseEntity<Map<String, Object>> response = restTemplate.exchange(url,
+                    org.springframework.http.HttpMethod.POST, requestEntity, responseType);
+            Map<String, Object> result = response.getBody();
             System.out.println("DEBUG: AI Service response: " + (result != null ? "SUCCESS" : "NULL"));
 
-            return (Map<String, Object>) result;
+            return result;
         } catch (org.springframework.web.client.HttpStatusCodeException e) {
             System.out.println("DEBUG: AI Service Error (" + e.getStatusCode() + "): " + e.getResponseBodyAsString());
             throw new RuntimeException("AI Logic Error: " + e.getResponseBodyAsString());

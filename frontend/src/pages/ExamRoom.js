@@ -18,6 +18,7 @@ export default function ExamRoom() {
   const [violations, setViolations] = useState([]);
   const [submitting, setSubmitting] = useState(false);
   const [isFullscreen, setIsFullscreen] = useState(true);
+  const allQuizAnswered = exam?.quizQuestions?.every(q => quizAnswers[q.id]) ?? true;
   const timerRef = useRef(null);
 
   useEffect(() => {
@@ -28,12 +29,17 @@ export default function ExamRoom() {
       setExam(data);
       setTimeLeft(data.durationMinutes * 60);
 
-      // Initialize active tab dynamically based on available sections
-      if (data.codingQuestions?.length > 0) {
+      // Initialize active tab dynamically: Quiz sections first, then Coding
+      const quizSections = Object.keys(data.quizQuestions?.reduce((acc, q) => {
+        const section = q.sectionName || 'General';
+        acc[section] = true;
+        return acc;
+      }, {}) || {});
+
+      if (quizSections.length > 0) {
+        setActiveTab(quizSections[0]);
+      } else if (data.codingQuestions?.length > 0) {
         setActiveTab('coding');
-      } else if (data.quizQuestions?.length > 0) {
-        const firstSection = data.quizQuestions[0].sectionName || 'General';
-        setActiveTab(firstSection);
       }
     } else {
       toast.error('Session expired');
@@ -159,10 +165,19 @@ export default function ExamRoom() {
 
         <div className="flex gap-1 ml-4 overflow-x-auto no-scrollbar">
           {exam.codingQuestions?.length > 0 && (
-            <button onClick={() => setActiveTab('coding')}
-              className={`flex items-center gap-1.5 px-3 py-1.5 rounded text-sm transition-colors whitespace-nowrap ${activeTab === 'coding' ? 'bg-indigo-600 text-white' : 'text-gray-400 hover:text-white'
+            <button
+              onClick={() => {
+                if (allQuizAnswered) {
+                  setActiveTab('coding');
+                } else {
+                  toast.error('Please answer all quiz questions before proceeding to coding!');
+                }
+              }}
+              className={`flex items-center gap-1.5 px-3 py-1.5 rounded text-sm transition-colors whitespace-nowrap ${activeTab === 'coding' ? 'bg-indigo-600 text-white' :
+                allQuizAnswered ? 'text-gray-400 hover:text-white' : 'text-gray-600 cursor-not-allowed'
                 }`}>
               <Code size={14} /> Coding ({exam.codingQuestions.length})
+              {!allQuizAnswered && <span className="text-[10px] bg-gray-800 px-1 rounded ml-1">LOCKED</span>}
             </button>
           )}
           {Object.entries(getQuizSections()).map(([sectionName, questions]) => (
@@ -268,7 +283,7 @@ export default function ExamRoom() {
               <div>
                 <h3 className="text-gray-400 text-xs font-bold uppercase tracking-wider mb-4 border-b border-gray-800 pb-2">{activeTab} Navigation</h3>
                 <div className="grid grid-cols-4 gap-2">
-                  {(getQuizSections()[activeTab] || []).map((q) => {
+                  {(getQuizSections()[activeTab] || []).map((q, i) => {
                     const globalIdx = exam.quizQuestions.indexOf(q);
                     const isSelected = globalIdx === activeQuizIdx;
                     const isAnswered = !!quizAnswers[q.id];
@@ -278,7 +293,7 @@ export default function ExamRoom() {
                           isAnswered ? 'bg-green-700 text-white hover:bg-green-600 shadow-md shadow-green-900/20' :
                             'bg-gray-800 text-gray-300 hover:bg-gray-700 border border-gray-700 hover:border-gray-500'
                           }`}>
-                        {globalIdx + 1}
+                        {i + 1}
                       </button>
                     );
                   })}
@@ -300,12 +315,14 @@ export default function ExamRoom() {
               {exam.quizQuestions?.[activeQuizIdx] && (() => {
                 const q = exam.quizQuestions[activeQuizIdx];
                 const selected = quizAnswers[q.id];
+                const sectionQuestions = getQuizSections()[q.sectionName || 'General'] || [];
+                const localIdx = sectionQuestions.indexOf(q);
                 return (
                   <div className="max-w-4xl w-full mx-auto animate-in fade-in duration-300 block">
                     <div className="mb-8">
                       <span className="text-indigo-400 text-sm font-bold uppercase tracking-wider">{q.sectionName || 'General'}</span>
                       <h2 className="text-white text-2xl font-medium mt-2 leading-relaxed">
-                        <span className="text-gray-500 mr-3">Q{activeQuizIdx + 1}.</span>
+                        <span className="text-gray-500 mr-3">Q{localIdx + 1}.</span>
                         {q.question}
                       </h2>
                     </div>
@@ -342,6 +359,18 @@ export default function ExamRoom() {
                         Next <ChevronRight size={18} />
                       </button>
                     </div>
+
+                    {allQuizAnswered && activeTab !== 'coding' && (
+                      <div className="mt-8 p-6 bg-green-900/20 border border-green-500/30 rounded-xl text-center animate-in slide-in-from-bottom duration-500">
+                        <p className="text-green-400 font-medium mb-3">All quiz questions answered! Reach for the stars.</p>
+                        <button
+                          onClick={() => setActiveTab('coding')}
+                          className="bg-green-600 hover:bg-green-700 text-white px-8 py-3 rounded-lg font-bold shadow-lg shadow-green-900/40 flex items-center gap-2 mx-auto transition-all hover:scale-105"
+                        >
+                          <Code size={18} /> Proceed to Coding Section
+                        </button>
+                      </div>
+                    )}
                   </div>
                 );
               })()}

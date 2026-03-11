@@ -20,15 +20,20 @@ export default function ResultsDashboard() {
         const processed = (r.data || []).map(res => {
           const totalEarned = (res.quizScore || 0) + (res.codingScore || 0);
           const totalMax = (res.quizTotal || 0) + (res.codingTotal || 0);
-          const calculatedRawScore = totalMax > 0 ? Math.round((totalEarned / totalMax) * 100) : res.totalScore;
 
-          const violationPercentage = Math.min(100, Math.round((res.violationCount / 50) * 100));
-          const finalScore = Math.max(0, calculatedRawScore - violationPercentage);
-          return { ...res, totalScore: calculatedRawScore, violationPercentage, finalScore };
+          const rawScore = totalEarned;
+          const violationCount = res.violationCount || 0;
+
+          // Softer penalty: 0.5% per violation (200 violations = 100% loss)
+          // Also ensure at least a tiny bit (5%) of their earned marks remain to keep it "positive"
+          const penaltyFactor = Math.max(0.05, 1 - (violationCount / 200));
+          const finalScoreMarks = totalEarned > 0 ? Math.max(1, Math.round(totalEarned * penaltyFactor)) : 0;
+
+          return { ...res, rawScore, totalMax, violationCount, finalScoreMarks };
         });
 
-        // Sort by finalScore descending
-        const sorted = processed.sort((a, b) => b.finalScore - a.finalScore);
+        // Sort by finalScoreMarks descending
+        const sorted = processed.sort((a, b) => b.finalScoreMarks - a.finalScoreMarks);
         setResults(sorted);
       })
       .catch(() => toast.error('Failed to load results'))
@@ -91,7 +96,7 @@ export default function ResultsDashboard() {
           <div className="px-6 py-4 border-b flex items-center justify-between">
             <h2 className="font-semibold text-gray-800">{results.length} Candidate(s)</h2>
             <div className="text-sm text-gray-500">
-              Avg Final Score: {results.length ? Math.round(results.reduce((a, b) => a + b.finalScore, 0) / results.length) : 0}%
+              Avg Final Score: {results.length ? Math.round(results.reduce((a, b) => a + b.finalScoreMarks, 0) / results.length) : 0} Marks
             </div>
           </div>
 
@@ -125,13 +130,13 @@ export default function ResultsDashboard() {
                     </td>
                     <td className="px-6 py-4 text-gray-600">{r.quizScore}/{r.quizTotal}</td>
                     <td className="px-6 py-4 text-gray-600">{r.codingScore}/{r.codingTotal}</td>
-                    <td className="px-6 py-4 text-gray-800">{r.totalScore}%</td>
+                    <td className="px-6 py-4 text-gray-800">{r.rawScore} / {r.totalMax}</td>
                     <td className="px-6 py-4">
                       <span className={`font-medium ${r.violationCount > 5 ? 'text-red-500' : r.violationCount > 0 ? 'text-yellow-500' : 'text-green-500'}`}>
-                        -{r.violationPercentage}%
+                        {r.violationCount}
                       </span>
                     </td>
-                    <td className="px-6 py-4 font-bold text-indigo-700">{r.finalScore}%</td>
+                    <td className="px-6 py-4 font-bold text-indigo-700">{r.finalScoreMarks} / {r.totalMax}</td>
                     <td className="px-6 py-4">
                       <span className={`px-2 py-1 rounded-full text-xs font-medium ${verdictColor(r.verdict)}`}>
                         {r.verdict || 'PENDING'}

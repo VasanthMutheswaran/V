@@ -205,14 +205,9 @@ public class ExamService {
                 session.setStatus(ExamSession.SessionStatus.SUBMITTED);
                 examSessionRepository.save(session);
 
-                List<QuizAnswer> quizAnswers = quizAnswerRepository.findBySessionId(sessionId);
-                int quizScore = (int) quizAnswers.stream().filter(QuizAnswer::isCorrect).count();
-                int quizTotal = quizAnswers.size();
-
                 List<CodingSubmission> submissions = codingSubmissionRepository.findBySessionId(sessionId);
-                // A candidate might submit the same question multiple times.
-                // We should only take their best score for each question, not sum every
-                // attempt.
+
+                // Calculate Coding Score - taking best score per question
                 int codingScore = submissions.stream()
                                 .collect(Collectors.groupingBy(
                                                 s -> s.getQuestion().getId(),
@@ -222,10 +217,22 @@ public class ExamService {
                                 .mapToInt(opt -> opt.isPresent() ? opt.get().getScore() : 0)
                                 .sum();
 
-                // Calculate coding total from all questions in the assessment
+                // Calculate Totals and Scores accurately from assessment content
                 Assessment assessment = session.getAssessmentCandidate().getAssessment();
-                List<CodingQuestion> questions = codingQuestionRepository.findByAssessmentId(assessment.getId());
-                int codingTotal = questions.stream().mapToInt(CodingQuestion::getMarks).sum();
+
+                // Quiz Scoring: Sum of marks for CORRECT answers only
+                List<QuizQuestion> allQuizQuestions = quizQuestionRepository.findByAssessmentId(assessment.getId());
+                int quizTotal = allQuizQuestions.stream().mapToInt(QuizQuestion::getMarks).sum();
+
+                List<QuizAnswer> quizAnswers = quizAnswerRepository.findBySessionId(sessionId);
+                int quizScore = quizAnswers.stream()
+                                .filter(QuizAnswer::isCorrect)
+                                .mapToInt(a -> a.getQuestion().getMarks())
+                                .sum();
+
+                // Coding Total: Sum of marks for all coding questions in assessment
+                List<CodingQuestion> codingQuestions = codingQuestionRepository.findByAssessmentId(assessment.getId());
+                int codingTotal = codingQuestions.stream().mapToInt(CodingQuestion::getMarks).sum();
 
                 // Count proctoring violations
                 int violationCount = (int) proctoringLogRepository.countBySessionId(sessionId);
@@ -295,6 +302,7 @@ public class ExamService {
                 dto.setOptionD(q.getOptionD());
                 dto.setMarks(q.getMarks());
                 dto.setTopic(q.getTopic());
+                dto.setSectionName(q.getSectionName());
                 return dto;
         }
 }
