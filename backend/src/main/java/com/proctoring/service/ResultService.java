@@ -59,6 +59,14 @@ public class ResultService {
         dto.setSessionId(r.getSession().getId());
         dto.setCandidateName(r.getSession().getAssessmentCandidate().getCandidate().getName());
         dto.setCandidateEmail(r.getSession().getAssessmentCandidate().getCandidate().getEmail());
+
+        var cand = r.getSession().getAssessmentCandidate().getCandidate();
+        dto.setFirstName(cand.getFirstName());
+        dto.setLastName(cand.getLastName());
+        dto.setPhone(cand.getPhone());
+        dto.setCountryCode(cand.getCountryCode());
+        dto.setResumeUrl(cand.getResumeUrl());
+
         dto.setQuizScore(r.getQuizScore());
         dto.setQuizTotal(r.getQuizTotal());
         dto.setCodingScore(r.getCodingScore());

@@ -1,8 +1,10 @@
 import React, { useState, useEffect } from 'react';
 import { useParams, useNavigate, useLocation } from 'react-router-dom';
 import { examAPI } from '../services/api';
-import { Shield, Clock, Code, HelpCircle, Camera, CheckCircle, AlertCircle, ArrowRight, Cpu } from 'lucide-react';
+import { Shield, Clock, Code, HelpCircle, Camera, CheckCircle, AlertCircle, ArrowRight, Cpu, Settings2 } from 'lucide-react';
 import toast from 'react-hot-toast';
+import DeviceCheck from '../components/Candidate/DeviceCheck';
+import ConnectivityStatus from '../components/Common/ConnectivityStatus';
 
 export function ExamLanding() {
   const { token } = useParams();
@@ -10,29 +12,30 @@ export function ExamLanding() {
   const [exam, setExam] = useState(null);
   const [loading, setLoading] = useState(true);
   const [starting, setStarting] = useState(false);
-  const [cameraOk, setCameraOk] = useState(null);
   const [agreed, setAgreed] = useState(false);
+  const [compatibilityPassed, setCompatibilityPassed] = useState(false);
 
   useEffect(() => {
-    console.log('ExamLanding: Starting exam with token:', token);
+    // Check if system check was passed for this token
+    const isPassed = sessionStorage.getItem(`systemCheck_${token}`) === 'passed';
+    setCompatibilityPassed(isPassed);
+
     examAPI.startExam(token)
       .then(({ data }) => {
-        console.log('ExamLanding: Success!');
         setExam(data);
       })
       .catch((err) => {
-        console.error('ExamLanding Error:', err.response?.data || err.message);
         const msg = err.response?.data?.message || 'Invalid or expired test link';
         toast.error(msg);
       })
       .finally(() => setLoading(false));
-
-    navigator.mediaDevices?.getUserMedia({ video: true })
-      .then(stream => { stream.getTracks().forEach(t => t.stop()); setCameraOk(true); })
-      .catch(() => setCameraOk(false));
   }, [token]);
 
   const handleStart = async () => {
+    if (!compatibilityPassed) {
+      toast.error('System check required!');
+      return navigate(`/exam/check/${token}`);
+    }
     if (!agreed) return toast.error('Please agree to the terms');
     setStarting(true);
 
@@ -49,135 +52,150 @@ export function ExamLanding() {
   };
 
   if (loading) return (
-    <div className="min-h-screen gradient-mesh flex items-center justify-center">
+    <div className="min-h-screen bg-blue-950 flex items-center justify-center">
       <div style={{ textAlign: 'center', color: 'white' }}>
-        <div style={{ width: '52px', height: '52px', border: '3px solid rgba(255,255,255,0.25)', borderTopColor: 'white', borderRadius: '50%', animation: 'spin 0.85s linear infinite', margin: '0 auto 1rem' }} />
-        <p style={{ opacity: 0.7, fontSize: '0.9rem' }}>Loading your assessment…</p>
+        <div style={{ width: '52px', height: '52px', border: '3px solid rgba(255,255,255,0.1)', borderTopColor: 'white', borderRadius: '50%', animation: 'spin 0.85s linear infinite', margin: '0 auto 1.5rem', boxShadow: '0 0 40px rgba(59,130,246,0.2)' }} />
+        <p style={{ color: 'white', fontWeight: 900, fontSize: '0.8rem', textTransform: 'uppercase', letterSpacing: '0.2em' }}>Initializing Secure Session…</p>
       </div>
       <style>{`@keyframes spin{from{transform:rotate(0deg)}to{transform:rotate(360deg)}}`}</style>
     </div>
   );
 
   if (!exam) return (
-    <div className="min-h-screen gradient-mesh flex items-center justify-center p-4">
-      <div className="glass-card-light" style={{ maxWidth: '420px', width: '100%', padding: '2.5rem', textAlign: 'center' }}>
-        <div style={{ width: '72px', height: '72px', background: 'rgba(239,68,68,0.1)', borderRadius: '50%', display: 'flex', alignItems: 'center', justifyContent: 'center', margin: '0 auto 1.25rem' }}>
-          <AlertCircle size={34} color="#ef4444" />
+    <div className="min-h-screen bg-slate-50 flex items-center justify-center p-4">
+      <div className="bg-white border border-blue-100 rounded-[2rem] shadow-2xl" style={{ maxWidth: '420px', width: '100%', padding: '3rem', textAlign: 'center' }}>
+        <div style={{ width: '80px', height: '80px', background: '#fdf2f2', border: '1px solid #fee2e2', borderRadius: '24px', display: 'flex', alignItems: 'center', justifyCenter: 'center', margin: '0 auto 1.5rem' }}>
+          <AlertCircle size={40} color="#ef4444" />
         </div>
-        <h2 style={{ fontSize: '1.3rem', fontWeight: 700, color: '#1e1e2e', marginBottom: '0.5rem' }}>Invalid Test Link</h2>
-        <p style={{ color: '#6b7280', fontSize: '0.9rem' }}>This link is invalid or has expired. Please contact the administrator.</p>
+        <h2 style={{ fontSize: '1.5rem', fontWeight: 900, color: '#1e3a8a', marginBottom: '0.75rem', textTransform: 'uppercase' }}>Session Expired</h2>
+        <p style={{ color: '#64748b', fontSize: '0.95rem', fontWeight: 500 }}>This assessment link is no longer valid or authentication failed.</p>
       </div>
     </div>
   );
 
   return (
-    <div className="min-h-screen gradient-mesh flex items-center justify-center p-4 relative overflow-hidden">
-      {/* BG orbs */}
-      <div style={{ position: 'absolute', top: '-60px', left: '-60px', width: '300px', height: '300px', borderRadius: '50%', background: 'radial-gradient(circle,rgba(102,126,234,0.2) 0%,transparent 70%)', pointerEvents: 'none' }} />
-      <div style={{ position: 'absolute', bottom: '-80px', right: '-40px', width: '350px', height: '350px', borderRadius: '50%', background: 'radial-gradient(circle,rgba(118,75,162,0.18) 0%,transparent 70%)', pointerEvents: 'none' }} />
-
-      <div className="w-full max-w-lg fade-in-up" style={{ position: 'relative', zIndex: 1 }}>
-        {/* Glow border */}
-        <div style={{ position: 'absolute', inset: '-2px', borderRadius: '1.4rem', background: 'linear-gradient(135deg,rgba(102,126,234,0.4),rgba(118,75,162,0.4))', filter: 'blur(10px)', zIndex: -1 }} />
-
-        <div className="glass-card-light overflow-hidden">
-          {/* Header */}
-          <div style={{ background: 'linear-gradient(135deg,#667eea 0%,#764ba2 100%)', padding: '1.75rem 2rem', textAlign: 'center', position: 'relative' }}>
-            <div style={{ position: 'absolute', inset: 0, opacity: 0.07, backgroundImage: 'linear-gradient(rgba(255,255,255,0.4) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,0.4) 1px,transparent 1px)', backgroundSize: '24px 24px' }} />
-            <div className="float" style={{ position: 'relative' }}>
-              <Shield size={38} color="white" style={{ margin: '0 auto 0.75rem', display: 'block' }} />
-            </div>
-            <h1 style={{ color: 'white', fontSize: '1.35rem', fontWeight: 700, margin: 0, letterSpacing: '-0.01em' }}>{exam.assessmentTitle}</h1>
-            <p style={{ color: 'rgba(255,255,255,0.75)', marginTop: '0.3rem', fontSize: '0.9rem', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '5px' }}>
-              <Cpu size={13} /> Welcome, {exam.candidateName}
-            </p>
-          </div>
-
-          <div style={{ padding: '1.5rem' }}>
-            {/* Info cards */}
-            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3,1fr)', gap: '0.75rem', marginBottom: '1.25rem' }}>
-              {[
-                { icon: Clock, label: 'Duration', value: `${exam.durationMinutes} min`, bg: 'rgba(102,126,234,0.08)', color: '#667eea' },
-                { icon: Code, label: 'Coding Qs', value: exam.codingQuestions?.length || 0, bg: 'rgba(16,185,129,0.08)', color: '#10b981' },
-                { icon: HelpCircle, label: 'Quiz Qs', value: exam.quizQuestions?.length || 0, bg: 'rgba(245,158,11,0.08)', color: '#f59e0b' },
-              ].map(({ icon: Icon, label, value, bg, color }) => (
-                <div key={label} style={{ background: bg, borderRadius: '0.75rem', padding: '0.875rem 0.5rem', textAlign: 'center', border: `1px solid ${color}22` }}>
-                  <Icon size={18} color={color} style={{ display: 'block', margin: '0 auto 0.4rem' }} />
-                  <p style={{ margin: 0, fontWeight: 700, color: '#1e1e2e', fontSize: '1.05rem' }}>{value}</p>
-                  <p style={{ margin: 0, fontSize: '0.72rem', color: '#9ca3af', marginTop: '1px' }}>{label}</p>
-                </div>
-              ))}
-            </div>
-
-            {/* System check */}
-            <div style={{ border: '1px solid #f0f0f0', borderRadius: '0.875rem', padding: '1rem', marginBottom: '1.1rem' }}>
-              <h3 style={{ margin: '0 0 0.75rem', fontWeight: 600, color: '#374151', fontSize: '0.9rem' }}>System Check</h3>
-              <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', fontSize: '0.875rem' }}>
-                <div style={{ display: 'flex', alignItems: 'center', gap: '7px', color: '#6b7280' }}>
-                  <Camera size={15} /> Camera Access
-                </div>
-                {cameraOk === null && <span style={{ color: '#9ca3af', fontSize: '0.82rem' }}>Checking…</span>}
-                {cameraOk === true && (
-                  <span style={{ color: '#10b981', display: 'flex', alignItems: 'center', gap: '5px', fontWeight: 500, position: 'relative' }}>
-                    <span style={{ width: '8px', height: '8px', background: '#10b981', borderRadius: '50%', display: 'inline-block', boxShadow: '0 0 0 3px rgba(16,185,129,0.2)', animation: 'camPulse 1.5s ease infinite' }} />
-                    Ready
-                  </span>
-                )}
-                {cameraOk === false && (
-                  <span style={{ color: '#ef4444', display: 'flex', alignItems: 'center', gap: '5px', fontWeight: 500 }}>
-                    <AlertCircle size={13} /> Not Found
-                  </span>
-                )}
+    <div className="min-h-screen bg-slate-50 flex items-center justify-center p-4 relative overflow-hidden" style={{ fontFamily: "'Plus Jakarta Sans', sans-serif" }}>
+      <div className="absolute inset-0 z-0 opacity-[0.03] pointer-events-none" style={{ backgroundImage: 'radial-gradient(#1e3a8a 2px, transparent 2px)', backgroundSize: '32px 32px' }} />
+      <div className="w-full max-w-4xl" style={{ position: 'relative', zIndex: 1 }}>
+        <div className="w-full max-w-lg mx-auto animate-in fade-in slide-in-from-bottom-4 duration-500">
+          <div className="bg-white rounded-[2.5rem] shadow-[0_40px_100px_rgba(30,58,138,0.1)] border border-blue-100 overflow-hidden">
+            {/* Header */}
+            <div style={{ background: '#172554', padding: '3.5rem 2rem', textAlign: 'center', position: 'relative' }}>
+              <div style={{ position: 'absolute', inset: 0, opacity: 0.05, backgroundImage: 'linear-gradient(rgba(255,255,255,0.4) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,0.4) 1px,transparent 1px)', backgroundSize: '30px 30px' }} />
+              <div style={{ width: '64px', height: '64px', background: 'rgba(255,255,255,0.05)', borderRadius: '20px', border: '1.5px solid rgba(255,255,255,0.1)', display: 'flex', alignItems: 'center', justifyContent: 'center', margin: '0 auto 1.5rem', boxShadow: '0 10px 30px rgba(0,0,0,0.2)' }}>
+                <Shield size={32} color="white" />
+              </div>
+              <h1 style={{ color: 'white', fontSize: '1.75rem', fontWeight: 900, margin: 0, letterSpacing: '-0.04em', textTransform: 'uppercase' }}>{exam.assessmentTitle}</h1>
+              <p style={{ color: '#93c5fd', marginTop: '0.75rem', fontSize: '0.9rem', fontWeight: 800, textTransform: 'uppercase', letterSpacing: '0.15em', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '8px' }}>
+                <Cpu size={14} /> Candidate: {exam.candidateName}
+              </p>
+              <div style={{ position: 'absolute', top: '20px', right: '20px' }}>
+                <ConnectivityStatus minimal />
               </div>
             </div>
 
-            {/* Rules */}
-            <div style={{ background: 'rgba(245,158,11,0.06)', border: '1px solid rgba(245,158,11,0.25)', borderRadius: '0.875rem', padding: '1rem', marginBottom: '1.1rem', borderLeft: '3px solid #f59e0b' }}>
-              <h3 style={{ margin: '0 0 0.6rem', fontWeight: 600, color: '#92400e', fontSize: '0.88rem' }}>⚠️ Important Rules</h3>
-              <ul style={{ margin: 0, padding: 0, listStyle: 'none', display: 'flex', flexDirection: 'column', gap: '0.3rem' }}>
+            <div style={{ padding: '2rem' }}>
+              {/* Info cards */}
+              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3,1fr)', gap: '1rem', marginBottom: '2rem' }}>
                 {[
-                  'Do not switch browser tabs or windows',
-                  'Keep your face visible to the camera at all times',
-                  'No external help or resources allowed',
-                  'Violations will be recorded and reviewed',
-                  'Exam will auto-submit when time expires',
-                ].map(rule => (
-                  <li key={rule} style={{ fontSize: '0.82rem', color: '#b45309', display: 'flex', alignItems: 'flex-start', gap: '6px' }}>
-                    <span style={{ marginTop: '1px', flexShrink: 0 }}>•</span> {rule}
-                  </li>
+                  { icon: Clock, label: 'DURATION', value: `${exam.durationMinutes}m` },
+                  { icon: Code, label: 'CODING', value: exam.codingQuestions?.length || 0 },
+                  { icon: HelpCircle, label: 'QUIZ', value: exam.quizQuestions?.length || 0 },
+                ].map(({ icon: Icon, label, value }) => (
+                  <div key={label} style={{ background: '#f8faff', borderRadius: '1.25rem', padding: '1.25rem 0.5rem', textAlign: 'center', border: '1.5px solid #eff6ff' }}>
+                    <Icon size={20} color="#1e40af" style={{ display: 'block', margin: '0 auto 0.6rem' }} />
+                    <p style={{ margin: 0, fontWeight: 900, color: '#1e3a8a', fontSize: '1.25rem' }}>{value}</p>
+                    <p style={{ margin: 0, fontSize: '0.65rem', color: '#60a5fa', fontWeight: 900, marginTop: '2px', letterSpacing: '1.5px' }}>{label}</p>
+                  </div>
                 ))}
-              </ul>
+              </div>
+
+              {/* Status Section */}
+              <div style={{
+                border: '2px solid',
+                borderColor: compatibilityPassed ? '#dcfce7' : '#fee2e2',
+                borderRadius: '1.5rem',
+                padding: '1.5rem',
+                marginBottom: '1.5rem',
+                background: compatibilityPassed ? '#f0fdf4' : '#fef2f2',
+                transition: 'all 0.3s ease'
+              }}>
+                <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+                  <div style={{ display: 'flex', gap: '16px', alignItems: 'center' }}>
+                    <div style={{
+                      width: '48px', height: '48px',
+                      borderRadius: '14px',
+                      background: compatibilityPassed ? '#16a34a' : '#ef4444',
+                      display: 'flex', alignItems: 'center', justifyContent: 'center',
+                      color: 'white',
+                      boxShadow: '0 8px 16px rgba(0,0,0,0.05)'
+                    }}>
+                      {compatibilityPassed ? <CheckCircle size={22} /> : <Settings2 size={22} />}
+                    </div>
+                    <div>
+                      <h3 style={{ margin: 0, fontWeight: 900, color: compatibilityPassed ? '#166534' : '#991b1b', fontSize: '0.9rem', textTransform: 'uppercase', letterSpacing: '0.5px' }}>
+                        System Calibration
+                      </h3>
+                      <p style={{ margin: '2px 0 0', fontSize: '0.75rem', color: compatibilityPassed ? '#15803d' : '#b91c1c', fontWeight: 700 }}>
+                        {compatibilityPassed ? 'INTEGRITY VERIFIED' : 'CALIBRATION REQUIRED'}
+                      </p>
+                    </div>
+                  </div>
+                  {!compatibilityPassed && (
+                    <button
+                      onClick={() => navigate(`/exam/check/${token}`)}
+                      className="bg-red-600 text-white px-6 py-2.5 rounded-xl text-[10px] font-black uppercase tracking-widest hover:bg-red-700 transition shadow-lg active:scale-95"
+                    >
+                      Run Check
+                    </button>
+                  )}
+                </div>
+              </div>
+
+              {/* Rules */}
+              <div style={{ background: '#f8faff', border: '1px solid #eff6ff', borderRadius: '1.5rem', padding: '1.5rem', marginBottom: '1.5rem', borderLeft: '5px solid #172554' }}>
+                <h3 style={{ margin: '0 0 1rem', fontWeight: 900, color: '#172554', fontSize: '0.8rem', textTransform: 'uppercase', letterSpacing: '1px' }}>Proctoring Protocol</h3>
+                <ul style={{ margin: 0, padding: 0, listStyle: 'none', display: 'flex', flexDirection: 'column', gap: '0.6rem' }}>
+                  {[
+                    'Live facial/audio stream analyzed by AI',
+                    'Multi-face detection flags violation',
+                    'Browser locking mechanism active',
+                    'Zero tolerance for resource switching',
+                  ].map(rule => (
+                    <li key={rule} style={{ fontSize: '0.75rem', color: '#1e3a8a', fontWeight: 700, display: 'flex', alignItems: 'flex-start', gap: '10px' }}>
+                      <span style={{ marginTop: '2px', flexShrink: 0, color: '#93c5fd' }}>■</span> {rule}
+                    </li>
+                  ))}
+                </ul>
+              </div>
+
+              {/* Agreement */}
+              <label style={{ display: 'flex', alignItems: 'flex-start', gap: '12px', cursor: 'pointer', marginBottom: '1.8rem' }}>
+                <input
+                  type="checkbox"
+                  checked={agreed}
+                  onChange={e => setAgreed(e.target.checked)}
+                  style={{ marginTop: '3px', width: '18px', height: '18px', accentColor: '#172554', cursor: 'pointer' }}
+                />
+                <span style={{ fontSize: '0.8rem', color: '#64748b', lineHeight: 1.5, fontWeight: 700, textTransform: 'uppercase' }}>
+                  I consent to continuous proctoring monitoring for integrity review.
+                </span>
+              </label>
+
+              <button
+                onClick={handleStart}
+                disabled={starting || !agreed || !compatibilityPassed}
+                className={`w-full py-5 rounded-2xl font-black uppercase tracking-[0.2em] text-xs transition-all flex items-center justify-center gap-3 shadow-2xl ${compatibilityPassed && agreed
+                  ? 'bg-[#172554] text-white hover:bg-[#1e3a8a] shadow-blue-900/10 active:scale-[0.98]'
+                  : 'bg-slate-100 text-slate-300 border border-slate-200 cursor-not-allowed'
+                  }`}
+              >
+                {starting ? 'Initiating Session…' : compatibilityPassed ? <>Enter Exam Room <ArrowRight size={18} /></> : <>Locked: Complete System Check</>}
+              </button>
             </div>
-
-            {/* Agreement */}
-            <label style={{ display: 'flex', alignItems: 'flex-start', gap: '10px', cursor: 'pointer', marginBottom: '1.1rem' }}>
-              <input
-                type="checkbox"
-                checked={agreed}
-                onChange={e => setAgreed(e.target.checked)}
-                style={{ marginTop: '2px', width: '16px', height: '16px', accentColor: '#667eea', cursor: 'pointer' }}
-              />
-              <span style={{ fontSize: '0.83rem', color: '#6b7280', lineHeight: 1.5 }}>
-                I agree to the terms and conditions. I understand this exam is monitored by AI and any violations will be logged.
-              </span>
-            </label>
-
-            <button
-              onClick={handleStart}
-              disabled={starting || !agreed}
-              className="btn-glow"
-              style={{ width: '100%', fontSize: '1rem', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '8px' }}
-            >
-              {starting ? 'Starting…' : <><span>Start Exam</span><ArrowRight size={17} /></>}
-            </button>
           </div>
         </div>
       </div>
-
-      <style>{`
-        @keyframes spin{from{transform:rotate(0deg)}to{transform:rotate(360deg)}}
-        @keyframes camPulse{0%,100%{box-shadow:0 0 0 3px rgba(16,185,129,0.2)}50%{box-shadow:0 0 0 6px rgba(16,185,129,0)}}
-      `}</style>
     </div>
   );
 }

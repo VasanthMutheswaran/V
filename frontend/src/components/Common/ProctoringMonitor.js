@@ -1,7 +1,7 @@
 import React, { useRef, useEffect, useCallback, useState } from 'react';
 import Webcam from 'react-webcam';
 import { examAPI } from '../../services/api';
-import { AlertTriangle, Camera, CameraOff, Smartphone } from 'lucide-react';
+import { AlertTriangle, Camera, CameraOff, Smartphone, RefreshCw, ShieldCheck } from 'lucide-react';
 import toast from 'react-hot-toast';
 
 export default function ProctoringMonitor({ sessionId, onViolation }) {
@@ -111,7 +111,7 @@ export default function ProctoringMonitor({ sessionId, onViolation }) {
       if (!imageSrc) return;
 
       // Send to AI monitor backend
-      fetch('http://localhost:5000/analyze', {
+      fetch('http://127.0.0.1:5000/analyze', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ image: imageSrc, sessionId })
@@ -133,29 +133,58 @@ export default function ProctoringMonitor({ sessionId, onViolation }) {
     return () => clearInterval(intervalRef.current);
   }, [sessionId, logViolation]);
 
+  const refreshCamera = () => {
+    setCameraActive(false);
+    // Force re-render of Webcam by toggling a key if needed, 
+    // but react-webcam usually handles stream changes well if we just wait.
+    toast.loading('Restarting camera...', { duration: 1000 });
+  };
+
   return (
-    <div className="bg-gray-900 rounded-lg overflow-hidden">
+    <div className="bg-blue-950/40 rounded-3xl overflow-hidden border border-blue-800/50 shadow-2xl group">
       {/* Webcam feed */}
-      <div className="relative">
+      <div className="relative aspect-[4/3] bg-blue-900/20">
         <Webcam
           ref={webcamRef}
           audio={false}
           screenshotFormat="image/jpeg"
-          screenshotQuality={0.6}
-          width={220}
-          height={165}
+          screenshotQuality={0.7}
+          width={320}
+          height={240}
           videoConstraints={{ width: 320, height: 240, facingMode: 'user' }}
           onUserMedia={() => setCameraActive(true)}
           onUserMediaError={() => setCameraActive(false)}
-          className="w-full"
+          className={`w-full h-full object-cover transition-opacity duration-700 ${cameraActive ? 'opacity-100' : 'opacity-0'}`}
         />
-        <div className={`absolute top-2 right-2 w-2.5 h-2.5 rounded-full ${cameraActive ? 'bg-red-500 animate-pulse' : 'bg-gray-500'}`} />
-        <div className="absolute bottom-0 left-0 right-0 bg-gradient-to-t from-black to-transparent p-2">
-          <div className="flex items-center gap-1 text-white text-xs">
-            {cameraActive ? <Camera size={10} /> : <CameraOff size={10} />}
-            <span>AI Monitoring Active</span>
+
+        {!cameraActive && (
+          <div className="absolute inset-0 flex flex-col items-center justify-center p-6 text-center bg-blue-950/80 backdrop-blur-md">
+            <CameraOff size={32} className="text-blue-500 mb-4 opacity-50" />
+            <p className="text-blue-100/60 text-[10px] font-black uppercase tracking-widest mb-4">Camera Feed Suspended</p>
+            <button
+              onClick={refreshCamera}
+              className="px-4 py-2 bg-blue-900 hover:bg-blue-800 text-white rounded-xl text-[10px] font-black uppercase tracking-widest transition-all active:scale-95 border border-blue-700 flex items-center gap-2"
+            >
+              <RefreshCw size={12} /> Restart Feed
+            </button>
           </div>
-        </div>
+        )}
+
+        {cameraActive && (
+          <>
+            <div className="absolute top-3 right-3 flex items-center gap-2 bg-blue-950/60 backdrop-blur-md px-2 py-1 rounded-lg border border-white/10">
+              <div className="w-2 h-2 rounded-full bg-red-500 animate-pulse shadow-[0_0_8px_#ef4444]" />
+              <span className="text-[8px] font-black text-white uppercase tracking-wider">Live</span>
+            </div>
+
+            <div className="absolute bottom-0 left-0 right-0 bg-gradient-to-t from-blue-950 to-transparent p-4">
+              <div className="flex items-center gap-2 text-white/80 text-[10px] font-black uppercase tracking-widest">
+                <ShieldCheck size={12} className="text-blue-400" />
+                <span>AI Vigilance Protocol</span>
+              </div>
+            </div>
+          </>
+        )}
       </div>
 
       {/* Status */}

@@ -273,10 +273,16 @@ public class ExamService {
         private CodingQuestionDTO mapToCodingDTO(CodingQuestion q) {
                 CodingQuestionDTO dto = new CodingQuestionDTO();
                 dto.setId(q.getId());
+                dto.setAssessmentId(q.getAssessment().getId());
                 dto.setTitle(q.getTitle());
                 dto.setDescription(q.getDescription());
                 dto.setDifficulty(q.getDifficulty());
                 dto.setMarks(q.getMarks());
+                dto.setTimeLimitSeconds(q.getTimeLimitSeconds());
+                dto.setMemoryLimitMb(q.getMemoryLimitMb());
+                dto.setSampleInput(q.getSampleInput());
+                dto.setSampleOutput(q.getSampleOutput());
+
                 if (q.getTestCases() != null) {
                         dto.setTestCases(q.getTestCases().stream()
                                         .filter(tc -> !tc.isHidden())
@@ -301,8 +307,8 @@ public class ExamService {
                 dto.setOptionC(q.getOptionC());
                 dto.setOptionD(q.getOptionD());
                 dto.setMarks(q.getMarks());
-                dto.setTopic(q.getTopic());
-                dto.setSectionName(q.getSectionName());
+                dto.setTopic(q.getTopic() != null ? q.getTopic() : "General");
+                dto.setSectionName(q.getSectionName() != null ? q.getSectionName() : "Main Section");
                 return dto;
         }
 }

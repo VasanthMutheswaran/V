@@ -7,7 +7,6 @@ import toast from 'react-hot-toast';
 const LANGUAGES = [
   { value: 'java', label: 'Java', defaultCode: `import java.util.*;\n\npublic class Solution {\n    public static void main(String[] args) {\n        Scanner sc = new Scanner(System.in);\n        // Your code here\n    }\n}` },
   { value: 'python', label: 'Python', defaultCode: `import sys\ninput = sys.stdin.readline\n\n# Your code here\n` },
-  { value: 'cpp', label: 'C++', defaultCode: `#include <bits/stdc++.h>\nusing namespace std;\n\nint main() {\n    // Your code here\n    return 0;\n}` },
   { value: 'javascript', label: 'JavaScript', defaultCode: `const readline = require('readline');\nconst rl = readline.createInterface({ input: process.stdin });\n\n// Your code here\n` },
 ];
 
@@ -75,37 +74,37 @@ export default function CodeEditor({ question, sessionId }) {
   };
 
   return (
-    <div className="flex flex-col h-full">
+    <div className="flex-1 flex flex-col h-full w-full">
       {/* Toolbar */}
-      <div className="flex items-center gap-3 px-4 py-2 bg-gray-800 border-b border-gray-700">
+      <div className="flex items-center gap-4 px-4 py-3 bg-blue-900 border-b border-blue-800 shadow-lg z-10">
         <div className="relative">
           <select
             value={language}
             onChange={e => handleLanguageChange(e.target.value)}
-            className="appearance-none bg-gray-700 text-white text-sm px-3 py-1.5 pr-7 rounded border border-gray-600 focus:outline-none focus:border-indigo-500">
+            className="appearance-none bg-blue-950 text-blue-100 text-xs font-black uppercase tracking-widest px-4 py-2 pr-10 rounded-xl border border-blue-800 focus:outline-none focus:border-blue-400 transition-all cursor-pointer">
             {LANGUAGES.map(l => <option key={l.value} value={l.value}>{l.label}</option>)}
           </select>
-          <ChevronDown size={14} className="absolute right-2 top-1/2 -translate-y-1/2 text-gray-400 pointer-events-none" />
+          <ChevronDown size={14} className="absolute right-3 top-1/2 -translate-y-1/2 text-blue-500 pointer-events-none" />
         </div>
 
         <div className="flex-1" />
 
         {verdict && (
-          <span className={`text-sm font-bold ${verdictColor[verdict] || 'text-gray-400'}`}>
+          <span className={`text-xs font-black uppercase tracking-widest px-3 py-1 rounded-full border ${verdict === 'ACCEPTED' ? 'text-green-400 border-green-900 bg-green-950/30' : 'text-red-400 border-red-900 bg-red-950/30'}`}>
             {verdict}
           </span>
         )}
 
         <button onClick={handleRun} disabled={running}
-          className="flex items-center gap-1.5 bg-gray-700 hover:bg-gray-600 text-white text-sm px-3 py-1.5 rounded transition-colors disabled:opacity-50">
-          <Play size={14} className="text-green-400" />
-          {running ? 'Running...' : 'Run'}
+          className="flex items-center gap-2 bg-blue-800 hover:bg-blue-700 text-white text-xs font-black uppercase tracking-widest px-5 py-2 rounded-xl transition-all disabled:opacity-50 active:scale-95 shadow-lg border border-blue-700">
+          <Play size={14} className="text-green-400 fill-green-400/20" />
+          {running ? 'Running...' : 'Run Code'}
         </button>
 
         <button onClick={handleSubmit} disabled={submitting}
-          className="flex items-center gap-1.5 bg-indigo-600 hover:bg-indigo-700 text-white text-sm px-3 py-1.5 rounded transition-colors disabled:opacity-50">
+          className="flex items-center gap-2 bg-white hover:bg-blue-50 text-blue-950 text-xs font-black uppercase tracking-widest px-5 py-2 rounded-xl transition-all disabled:opacity-50 active:scale-95 shadow-[0_0_20px_rgba(255,255,255,0.25)]">
           <Send size={14} />
-          {submitting ? 'Submitting...' : 'Submit'}
+          {submitting ? 'Submitting...' : 'Submit Code'}
         </button>
       </div>
 
@@ -129,12 +128,12 @@ export default function CodeEditor({ question, sessionId }) {
       </div>
 
       {/* Output */}
-      <div className="h-36 bg-gray-900 border-t border-gray-700 overflow-auto">
-        <div className="flex items-center px-4 py-1.5 bg-gray-800 border-b border-gray-700">
-          <span className="text-gray-400 text-xs font-medium">OUTPUT</span>
+      <div className="h-44 bg-blue-950 border-t border-blue-800 overflow-auto shadow-[inset_0_10px_20px_rgba(0,0,0,0.3)]">
+        <div className="flex items-center px-4 py-2 bg-blue-900 border-b border-blue-800 sticky top-0 z-10">
+          <span className="text-blue-400 text-[10px] font-black uppercase tracking-widest">Execution Console</span>
         </div>
-        <pre className="p-3 text-sm font-mono text-gray-300 whitespace-pre-wrap">
-          {output || <span className="text-gray-600">Run your code to see output...</span>}
+        <pre className="p-5 text-sm font-mono text-blue-100 whitespace-pre-wrap leading-relaxed">
+          {output || <span className="text-blue-800 font-bold italic">Waiting for execution...</span>}
         </pre>
       </div>
     </div>

@@ -63,7 +63,7 @@ export default function AssessmentDetail() {
   if (loading) return (
     <AdminLayout title="">
       <div className="flex justify-center py-20">
-        <div className="animate-spin rounded-full h-10 w-10 border-b-2 border-indigo-600"></div>
+        <div className="animate-spin rounded-full h-10 w-10 border-b-2 border-blue-900"></div>
       </div>
     </AdminLayout>
   );
@@ -79,30 +79,35 @@ export default function AssessmentDetail() {
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
         {/* Left: Details */}
         <div className="lg:col-span-2 space-y-4">
-          {/* Stats */}
           <div className="grid grid-cols-3 gap-4">
-            <div className="card text-center">
-              <Code size={24} className="text-indigo-500 mx-auto mb-2" />
-              <p className="text-2xl font-bold text-gray-800">{assessment?.totalCodingQuestions || 0}</p>
-              <p className="text-gray-500 text-sm">Coding Questions</p>
+            <div className="card text-center shadow-sm border-blue-100 bg-white">
+              <div className="w-12 h-12 bg-blue-50 rounded-lg flex items-center justify-center mx-auto mb-3 border border-blue-100">
+                <Code size={20} className="text-blue-900" />
+              </div>
+              <p className="text-3xl font-extrabold text-blue-900">{assessment?.totalCodingQuestions || 0}</p>
+              <p className="text-slate-500 text-sm font-bold mt-1 uppercase tracking-wider">Coding <br />Questions</p>
             </div>
-            <div className="card text-center">
-              <HelpCircle size={24} className="text-green-500 mx-auto mb-2" />
-              <p className="text-2xl font-bold text-gray-800">{assessment?.totalQuizQuestions || 0}</p>
-              <p className="text-gray-500 text-sm">Quiz Questions</p>
+            <div className="card text-center shadow-sm border-blue-100 bg-white">
+              <div className="w-12 h-12 bg-blue-50 rounded-lg flex items-center justify-center mx-auto mb-3 border border-blue-100">
+                <HelpCircle size={20} className="text-blue-900" />
+              </div>
+              <p className="text-3xl font-extrabold text-blue-900">{assessment?.totalQuizQuestions || 0}</p>
+              <p className="text-slate-500 text-sm font-bold mt-1 uppercase tracking-wider">Quiz <br />Questions</p>
             </div>
-            <div className="card text-center">
-              <Play size={24} className="text-yellow-500 mx-auto mb-2" />
-              <p className="text-2xl font-bold text-gray-800">{assessment?.durationMinutes}</p>
-              <p className="text-gray-500 text-sm">Minutes</p>
+            <div className="card text-center shadow-sm border-blue-100 bg-white">
+              <div className="w-12 h-12 bg-blue-50 rounded-lg flex items-center justify-center mx-auto mb-3 border border-blue-100">
+                <Play size={20} className="text-blue-900" />
+              </div>
+              <p className="text-3xl font-extrabold text-blue-900">{assessment?.durationMinutes}</p>
+              <p className="text-slate-500 text-sm font-bold mt-1 uppercase tracking-wider">Total <br />Minutes</p>
             </div>
           </div>
 
           {/* Description */}
           {assessment?.description && (
-            <div className="card">
-              <h2 className="font-semibold text-gray-800 mb-2">Description</h2>
-              <p className="text-gray-600">{assessment.description}</p>
+            <div className="card shadow-sm border-blue-50 bg-white">
+              <h2 className="font-bold text-blue-900 mb-2">Description</h2>
+              <p className="text-slate-600 leading-relaxed">{assessment.description}</p>
             </div>
           )}
 
@@ -114,37 +119,37 @@ export default function AssessmentDetail() {
             </button>
             {assessment?.status === 'DRAFT' && (
               <button onClick={handleActivate}
-                className="btn-primary flex items-center gap-2"
-                style={{ background: 'linear-gradient(135deg, #10b981, #059669)' }}>
+                className="btn-primary flex items-center gap-2">
                 <CheckCircle size={16} /> Activate Assessment
               </button>
             )}
           </div>
         </div>
 
-        {/* Right: Invite Candidates */}
-        <div className="card">
-          <h2 className="font-semibold text-gray-800 mb-4 flex items-center gap-2">
-            <Users size={18} className="text-indigo-500" /> Invite Candidates
+        <div className="card shadow-sm border-blue-100 bg-white">
+          <h2 className="font-bold text-blue-900 mb-4 flex items-center gap-2">
+            <div className="p-1.5 bg-blue-50 rounded-md border border-blue-100"><Users size={18} className="text-blue-900" /></div> Invite Candidates
           </h2>
 
           <div className="space-y-2 max-h-64 overflow-y-auto mb-4">
             {candidates.length === 0 ? (
-              <p className="text-gray-400 text-sm text-center py-4">No candidates available</p>
+              <p className="text-slate-400 text-sm text-center py-6 bg-slate-50/50 rounded-lg border border-dashed border-blue-50">No candidates available</p>
             ) : candidates.map(c => (
               <label key={c.id}
-                className={`flex items-center gap-3 p-2 rounded-lg cursor-pointer border transition-colors ${selectedCandidates.includes(c.id) ? 'border-indigo-300 bg-indigo-50' : 'border-transparent hover:bg-gray-50'
+                className={`flex items-center gap-3 p-3 rounded-lg cursor-pointer border transition-all duration-200 ${selectedCandidates.includes(c.id) ? 'border-blue-900 bg-blue-50/50 shadow-sm' : 'border-slate-100 hover:bg-slate-50'
                   }`}>
                 <input type="checkbox"
                   checked={selectedCandidates.includes(c.id)}
                   onChange={() => toggleCandidate(c.id)}
-                  className="accent-indigo-600" />
+                  className="w-4 h-4 text-blue-900 border-blue-200 rounded focus:ring-blue-500" />
                 <div className="flex-1 min-w-0">
-                  <p className="text-sm font-medium text-gray-800 truncate">{c.name}</p>
-                  <p className="text-xs text-gray-400 truncate">{c.email}</p>
+                  <p className="text-sm font-bold text-blue-900 truncate">{c.name}</p>
+                  <p className="text-xs text-slate-400 truncate font-medium">{c.email}</p>
                 </div>
                 {c.status === 'INVITED' && (
-                  <CheckCircle size={14} className="text-green-400 flex-shrink-0" />
+                  <div className="flex items-center gap-1 bg-green-50 text-green-700 px-2 py-0.5 rounded text-[10px] font-bold uppercase tracking-wider border border-green-100">
+                    <CheckCircle size={10} /> Invited
+                  </div>
                 )}
               </label>
             ))}

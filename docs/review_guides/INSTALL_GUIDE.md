@@ -49,7 +49,7 @@ Ensure you have the following installed:
 4. **Gemini API Key**: Set your API key as an environment variable:
    ```bash
    # Windows (PowerShell)
-   $env:GEMINI_API_KEY="AIzaSyBJbfGMSSiSqxCNgSL0LCvFbn2SQN9pUVg"
+   $env:GEMINI_API_KEY="AIzaSyBWSkYp1jN3z1WNImJeCw_CdKrDnwsOzE0"
    ```
 
 ---

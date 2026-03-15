@@ -23,13 +23,13 @@ export default function AdminLayout({ children, title, breadcrumbs = [] }) {
   };
 
   return (
-    <div className="flex h-screen bg-gray-50">
+    <div className="flex h-screen bg-slate-50">
       {/* Sidebar */}
-      <div className={`${sidebarOpen ? 'w-64' : 'w-16'} bg-white shadow-lg transition-all duration-300 flex flex-col`}>
+      <div className={`${sidebarOpen ? 'w-64' : 'w-16'} bg-blue-900 transition-all duration-300 flex flex-col shadow-xl z-20`}>
         {/* Logo */}
-        <div className="gradient-bg p-4 flex items-center gap-3">
+        <div className="bg-blue-950 p-4 flex items-center gap-3">
           <Shield size={24} className="text-white flex-shrink-0" />
-          {sidebarOpen && <span className="text-white font-bold text-sm">AI Proctoring</span>}
+          {sidebarOpen && <span className="text-white font-bold text-sm tracking-tight">AI Proctoring</span>}
         </div>
 
         {/* Nav */}
@@ -39,26 +39,25 @@ export default function AdminLayout({ children, title, breadcrumbs = [] }) {
             const active = location.pathname === item.path;
             return (
               <Link key={item.path} to={item.path}
-                className={`flex items-center gap-3 px-3 py-2.5 rounded-lg transition-colors ${
-                  active ? 'bg-indigo-50 text-indigo-600' : 'text-gray-600 hover:bg-gray-50'
-                }`}>
+                className={`flex items-center gap-3 px-3 py-2.5 rounded-lg transition-all duration-200 ${active ? 'bg-blue-800 text-white font-semibold shadow-inner' : 'text-blue-100 hover:bg-blue-800/50 hover:text-white'
+                  }`}>
                 <Icon size={20} className="flex-shrink-0" />
-                {sidebarOpen && <span className="text-sm font-medium">{item.label}</span>}
+                {sidebarOpen && <span className="text-sm">{item.label}</span>}
               </Link>
             );
           })}
         </nav>
 
         {/* User info */}
-        <div className="p-3 border-t">
+        <div className="p-3 border-t border-blue-800">
           {sidebarOpen && (
             <div className="mb-2 px-3 py-2">
-              <p className="text-xs font-medium text-gray-800 truncate">{user?.name}</p>
-              <p className="text-xs text-gray-400">Administrator</p>
+              <p className="text-xs font-bold text-white truncate">{user?.name}</p>
+              <p className="text-xs text-blue-300">Administrator</p>
             </div>
           )}
           <button onClick={handleLogout}
-            className="w-full flex items-center gap-3 px-3 py-2 text-red-500 hover:bg-red-50 rounded-lg transition-colors">
+            className="w-full flex items-center gap-3 px-3 py-2 text-white hover:bg-red-500 rounded-lg transition-all">
             <LogOut size={20} className="flex-shrink-0" />
             {sidebarOpen && <span className="text-sm font-medium">Logout</span>}
           </button>
@@ -68,20 +67,20 @@ export default function AdminLayout({ children, title, breadcrumbs = [] }) {
       {/* Main Content */}
       <div className="flex-1 flex flex-col overflow-hidden">
         {/* Top bar */}
-        <header className="bg-white shadow-sm px-6 py-4 flex items-center gap-4">
+        <header className="bg-white border-b border-blue-100 px-6 py-4 flex items-center gap-4">
           <button onClick={() => setSidebarOpen(!sidebarOpen)}
-            className="text-gray-500 hover:text-gray-700">
+            className="text-blue-900 hover:text-blue-700 transition-colors">
             {sidebarOpen ? <X size={20} /> : <Menu size={20} />}
           </button>
 
-          <div className="flex items-center gap-2 text-sm text-gray-500">
+          <div className="flex items-center gap-2 text-sm text-slate-500">
             {breadcrumbs.map((crumb, i) => (
               <React.Fragment key={i}>
-                {i > 0 && <ChevronRight size={14} />}
+                {i > 0 && <ChevronRight size={14} className="text-slate-300" />}
                 {crumb.path ? (
-                  <Link to={crumb.path} className="hover:text-indigo-600">{crumb.label}</Link>
+                  <Link to={crumb.path} className="hover:text-blue-900 transition-colors">{crumb.label}</Link>
                 ) : (
-                  <span className="text-gray-800 font-medium">{crumb.label}</span>
+                  <span className="text-blue-900 font-bold">{crumb.label}</span>
                 )}
               </React.Fragment>
             ))}
@@ -90,7 +89,7 @@ export default function AdminLayout({ children, title, breadcrumbs = [] }) {
 
         {/* Page content */}
         <main className="flex-1 overflow-auto p-6">
-          {title && <h1 className="text-2xl font-bold text-gray-800 mb-6">{title}</h1>}
+          {title && <h1 className="text-2xl font-bold text-blue-950 mb-6">{title}</h1>}
           {children}
         </main>
       </div>

@@ -34,7 +34,7 @@ logging.basicConfig(level=logging.INFO)
 logger = logging.getLogger(__name__)
 
 # Configure Gemini
-GEMINI_API_KEY = os.environ.get("GEMINI_API_KEY", "AIzaSyBJbfGMSSiSqxCNgSL0LCvFbn2SQN9pUVg")
+GEMINI_API_KEY = os.environ.get("GEMINI_API_KEY", "AIzaSyBWSkYp1jN3z1WNImJeCw_CdKrDnwsOzE0")
 genai.configure(api_key=GEMINI_API_KEY)
 
 # Initialize detectors
@@ -159,7 +159,10 @@ def analyze():
         violations = []
 
         # Face detection
+        logger.info("Attempting face detection...")
         face_result = face_detector.detect(image)
+        logger.info(f"Faces detected: {face_result['face_count']}")
+        
         if face_result['face_count'] == 0:
             violations.append({
                 'type': 'NO_FACE',

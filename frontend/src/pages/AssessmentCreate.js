@@ -130,19 +130,19 @@ export default function AssessmentCreate() {
       ]}>
       <div className="max-w-4xl space-y-6">
         {/* AI Generation Quick Start */}
-        <div className="card border-2 border-indigo-100 bg-indigo-50/30">
+        <div className="card shadow-sm border-blue-100 bg-white">
           <div className="flex items-center gap-3 mb-4">
-            <div className="p-2 bg-indigo-100 rounded-lg text-indigo-600">
+            <div className="p-2 bg-blue-50 rounded-lg text-blue-900 border border-blue-100">
               <Cpu size={24} />
             </div>
             <div>
-              <h2 className="text-lg font-bold text-indigo-900">AI Quick Start</h2>
-              <p className="text-sm text-indigo-600">Generate questions instantly from a PDF document</p>
+              <h2 className="text-lg font-bold text-blue-900">AI Quick Start</h2>
+              <p className="text-sm font-medium text-slate-500">Generate questions instantly from a PDF document</p>
             </div>
           </div>
 
           <div className="space-y-4">
-            <div className="flex flex-wrap items-center gap-4 p-4 bg-white rounded-xl border border-indigo-100">
+            <div className="flex flex-wrap items-center gap-4 p-4 bg-slate-50 rounded-xl border border-blue-100">
               <div className="flex-1 min-w-[240px]">
                 <input
                   type="file"
@@ -152,16 +152,16 @@ export default function AssessmentCreate() {
                     file:mr-4 file:py-2 file:px-4
                     file:rounded-full file:border-0
                     file:text-sm file:font-semibold
-                    file:bg-indigo-50 file:text-indigo-700
-                    hover:file:bg-indigo-100"
+                    file:bg-blue-50 file:text-blue-900 file:border file:border-blue-200
+                    hover:file:bg-blue-100"
                 />
               </div>
-              <div className="flex items-center gap-2 px-3 py-1 bg-indigo-50 rounded-full border border-indigo-100">
-                <label className="text-xs font-bold text-indigo-700 uppercase tracking-wider">Target:</label>
+              <div className="flex items-center gap-2 px-3 py-1 bg-white rounded-full border border-blue-200">
+                <label className="text-xs font-bold text-slate-500 uppercase tracking-wider">Target:</label>
                 <select
                   value={generateTarget}
                   onChange={(e) => setGenerateTarget(e.target.value)}
-                  className="bg-transparent text-sm font-bold text-indigo-900 focus:outline-none cursor-pointer"
+                  className="bg-transparent text-sm font-bold text-blue-900 focus:outline-none cursor-pointer"
                 >
                   <option value="both">Both Sections</option>
                   <option value="quiz">Quiz Only</option>
@@ -169,34 +169,34 @@ export default function AssessmentCreate() {
                 </select>
               </div>
               {['quiz', 'both'].includes(generateTarget) && (
-                <div className="flex items-center gap-2 px-3 py-1 bg-indigo-50 rounded-full border border-indigo-100">
-                  <label className="text-xs font-bold text-indigo-700 uppercase tracking-wider">To Section:</label>
+                <div className="flex items-center gap-2 px-3 py-1 bg-white rounded-full border border-blue-200">
+                  <label className="text-xs font-bold text-slate-500 uppercase tracking-wider">To Section:</label>
                   <select
                     value={targetSection}
                     onChange={(e) => setTargetSection(e.target.value)}
-                    className="bg-transparent text-sm font-bold text-indigo-900 focus:outline-none cursor-pointer"
+                    className="bg-transparent text-sm font-bold text-blue-900 focus:outline-none cursor-pointer"
                   >
                     {sections.map(s => <option key={s} value={s}>{s}</option>)}
                   </select>
                 </div>
               )}
-              <div className="flex items-center gap-2 px-3 py-1 bg-indigo-50 rounded-full border border-indigo-100">
-                <label className="text-xs font-bold text-indigo-700 uppercase tracking-wider">Count:</label>
+              <div className="flex items-center gap-2 px-3 py-1 bg-white rounded-full border border-blue-200">
+                <label className="text-xs font-bold text-slate-500 uppercase tracking-wider">Count:</label>
                 <input
                   type="number"
                   min="1"
                   max="50"
                   value={numQuestions}
                   onChange={(e) => setNumQuestions(parseInt(e.target.value) || 1)}
-                  className="w-12 bg-transparent text-sm font-bold text-indigo-900 focus:outline-none"
+                  className="w-12 bg-transparent text-sm font-bold text-blue-900 focus:outline-none"
                 />
               </div>
               <button
                 onClick={handleGenerateFromPdf}
                 disabled={generating || !selectedFile}
-                className={`px-6 py-2 rounded-lg font-bold transition-all flex items-center gap-2 ${generating || !selectedFile
-                  ? 'bg-gray-100 text-gray-400 cursor-not-allowed'
-                  : 'bg-indigo-600 text-white shadow-lg shadow-indigo-200 hover:bg-indigo-700'
+                className={`px-6 py-2 rounded-lg font-bold transition-all flex items-center gap-2 border ${generating || !selectedFile
+                  ? 'bg-blue-50 text-blue-300 border-blue-100 cursor-not-allowed'
+                  : 'bg-blue-900 text-white border-blue-900 hover:bg-blue-800'
                   }`}
               >
                 {generating ? (
@@ -217,8 +217,8 @@ export default function AssessmentCreate() {
 
 
         {/* Basic Info */}
-        <div className="card">
-          <h2 className="text-lg font-semibold text-gray-800 mb-4">Assessment Details</h2>
+        <div className="card shadow-sm border-blue-100 bg-white">
+          <h2 className="text-lg font-bold text-blue-900 mb-4">Assessment Details</h2>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div className="md:col-span-2">
               <label className="label">Title *</label>
@@ -242,10 +242,10 @@ export default function AssessmentCreate() {
         </div>
 
         {/* Coding Questions */}
-        <div className="card">
+        <div className="card shadow-sm border-blue-100 bg-white">
           <div className="flex items-center justify-between mb-4">
-            <h2 className="text-lg font-semibold text-gray-800 flex items-center gap-2">
-              <Code size={20} className="text-indigo-500" /> Coding Questions ({codingQuestions.length})
+            <h2 className="text-lg font-bold text-blue-900 flex items-center gap-2">
+              <span className="p-1.5 bg-blue-50 rounded-md border border-blue-100"><Code size={18} className="text-blue-900" /></span> Coding Questions ({codingQuestions.length})
             </h2>
             <button onClick={addCodingQuestion} className="btn-primary flex items-center gap-2 text-sm">
               <Plus size={16} /> Add Question
@@ -253,9 +253,9 @@ export default function AssessmentCreate() {
           </div>
 
           {codingQuestions.map((q, i) => (
-            <div key={i} className="border border-gray-200 rounded-lg p-4 mb-4">
+            <div key={i} className="border border-blue-100 rounded-lg p-5 mb-4 bg-white hover:border-blue-200 transition-colors">
               <div className="flex items-center justify-between mb-3">
-                <h3 className="font-medium text-gray-700">Question {i + 1}</h3>
+                <h3 className="font-bold text-blue-800">Question {i + 1}</h3>
                 <button onClick={() => setCodingQuestions(codingQuestions.filter((_, j) => j !== i))}
                   className="text-red-500 hover:text-red-700">
                   <Trash2 size={16} />
@@ -310,7 +310,7 @@ export default function AssessmentCreate() {
                     const nq = [...codingQuestions];
                     nq[i].testCases.push({ input: '', expectedOutput: '', isHidden: true });
                     setCodingQuestions(nq);
-                  }} className="text-xs text-indigo-600 hover:underline flex items-center gap-1">
+                  }} className="text-xs font-bold text-gray-700 hover:text-black hover:underline flex items-center gap-1">
                     <Plus size={12} /> Add Test Case
                   </button>
                 </div>
@@ -341,18 +341,18 @@ export default function AssessmentCreate() {
           ))}
 
           {codingQuestions.length === 0 && (
-            <div className="text-center py-8 text-gray-400 border-2 border-dashed border-gray-200 rounded-lg">
-              <Code size={32} className="mx-auto mb-2 text-gray-300" />
-              <p className="text-sm">No coding questions added yet</p>
+            <div className="text-center py-12 text-slate-400 border-2 border-dashed border-blue-50 rounded-lg bg-slate-50/50">
+              <Code size={32} className="mx-auto mb-2 text-blue-200" />
+              <p className="text-sm font-medium">No coding questions added yet</p>
             </div>
           )}
         </div>
 
         {/* Quiz Questions */}
-        <div className="card">
+        <div className="card shadow-sm border-blue-100 bg-white">
           <div className="flex items-center justify-between mb-4">
-            <h2 className="text-lg font-semibold text-gray-800 flex items-center gap-2">
-              <HelpCircle size={20} className="text-green-500" /> Quiz Questions ({quizQuestions.length})
+            <h2 className="text-lg font-bold text-blue-900 flex items-center gap-2">
+              <span className="p-1.5 bg-blue-50 rounded-md border border-blue-100"><HelpCircle size={18} className="text-blue-900" /></span> Quiz Questions ({quizQuestions.length})
             </h2>
             <div className="flex gap-2">
               <input
@@ -369,11 +369,11 @@ export default function AssessmentCreate() {
           </div>
 
           {sections.map((section, sIdx) => (
-            <div key={sIdx} className="mb-8 border-l-4 border-indigo-400 pl-4">
-              <div className="flex justify-between items-center mb-4 bg-gray-50 px-4 py-3 rounded-lg border border-gray-100 shadow-sm">
-                <div className="flex items-center gap-4">
+            <div key={sIdx} className="mb-8 border-l-4 border-blue-950 pl-5">
+              <div className="flex justify-between items-center mb-5 bg-slate-50 px-5 py-4 rounded-lg border border-blue-100 shadow-sm">
+                <div className="flex items-center gap-5">
                   <input
-                    className="font-bold text-lg text-indigo-900 bg-transparent border-b border-dashed border-indigo-300 focus:outline-none"
+                    className="font-bold text-lg text-blue-900 bg-transparent border-b border-dashed border-blue-300 focus:outline-none"
                     value={section}
                     onChange={(e) => {
                       const newName = e.target.value;
@@ -386,7 +386,7 @@ export default function AssessmentCreate() {
                     }}
                   />
                   {section !== 'General' && (
-                    <button onClick={() => removeSection(section)} className="text-gray-400 hover:text-red-500 transition-colors">
+                    <button onClick={() => removeSection(section)} className="text-slate-400 hover:text-red-500 transition-colors">
                       <Trash2 size={16} />
                     </button>
                   )}
@@ -399,11 +399,11 @@ export default function AssessmentCreate() {
               {quizQuestions.map((q, i) => {
                 if (q.sectionName !== section) return null;
                 return (
-                  <div key={i} className="border border-gray-200 rounded-lg p-4 mb-4 bg-white relative">
+                  <div key={i} className="border border-blue-50 rounded-lg p-5 mb-4 bg-white relative hover:border-blue-200 transition-colors">
                     <div className="flex items-center justify-between mb-3">
-                      <h3 className="font-medium text-gray-700">Question</h3>
+                      <h3 className="font-bold text-blue-800">Question</h3>
                       <button onClick={() => setQuizQuestions(quizQuestions.filter((_, j) => j !== i))}
-                        className="text-red-500 hover:text-red-700"><Trash2 size={16} /></button>
+                        className="text-red-500 hover:text-red-700 transition-colors"><Trash2 size={16} /></button>
                     </div>
                     <div className="space-y-3">
                       <div>
@@ -449,8 +449,8 @@ export default function AssessmentCreate() {
                 );
               })}
               {quizQuestions.filter(q => q.sectionName === section).length === 0 && (
-                <div className="text-center py-6 text-gray-400 border-2 border-dashed border-gray-200 rounded-lg">
-                  <p className="text-sm">No questions in this section yet</p>
+                <div className="text-center py-8 text-slate-400 border-2 border-dashed border-blue-50 rounded-lg bg-slate-50/50">
+                  <p className="text-sm font-medium">No questions in this section yet</p>
                 </div>
               )}
             </div>

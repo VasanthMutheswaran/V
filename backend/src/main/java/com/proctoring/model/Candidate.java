@@ -13,15 +13,28 @@ public class Candidate {
     @Column(nullable = false)
     private String name;
 
+    private String firstName;
+    private String lastName;
+
     @Column(unique = true, nullable = false)
     private String email;
 
     private String phone;
+    private String countryCode;
+
+    private String resumeUrl;
 
     @Enumerated(EnumType.STRING)
     private CandidateStatus status = CandidateStatus.PENDING;
 
     private LocalDateTime createdAt = LocalDateTime.now();
+
+    public String getFullName() {
+        if (firstName != null && lastName != null) {
+            return firstName + " " + lastName;
+        }
+        return name;
+    }
 
     public enum CandidateStatus {
         PENDING, INVITED, IN_PROGRESS, COMPLETED, REJECTED
@@ -51,12 +64,44 @@ public class Candidate {
         this.email = email;
     }
 
+    public String getFirstName() {
+        return firstName;
+    }
+
+    public void setFirstName(String firstName) {
+        this.firstName = firstName;
+    }
+
+    public String getLastName() {
+        return lastName;
+    }
+
+    public void setLastName(String lastName) {
+        this.lastName = lastName;
+    }
+
     public String getPhone() {
         return phone;
     }
 
     public void setPhone(String phone) {
         this.phone = phone;
+    }
+
+    public String getCountryCode() {
+        return countryCode;
+    }
+
+    public void setCountryCode(String countryCode) {
+        this.countryCode = countryCode;
+    }
+
+    public String getResumeUrl() {
+        return resumeUrl;
+    }
+
+    public void setResumeUrl(String resumeUrl) {
+        this.resumeUrl = resumeUrl;
     }
 
     public CandidateStatus getStatus() {
@@ -101,8 +146,28 @@ public class Candidate {
             return this;
         }
 
+        public CandidateBuilder countryCode(String cc) {
+            instance.setCountryCode(cc);
+            return this;
+        }
+
         public CandidateBuilder status(CandidateStatus s) {
             instance.setStatus(s);
+            return this;
+        }
+
+        public CandidateBuilder firstName(String fn) {
+            instance.setFirstName(fn);
+            return this;
+        }
+
+        public CandidateBuilder lastName(String ln) {
+            instance.setLastName(ln);
+            return this;
+        }
+
+        public CandidateBuilder resumeUrl(String url) {
+            instance.setResumeUrl(url);
             return this;
         }
 

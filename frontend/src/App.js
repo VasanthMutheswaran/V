@@ -15,6 +15,9 @@ import ResultsDashboard from './pages/ResultsDashboard';
 import ExamLanding from './pages/ExamLanding';
 import ExamRoom from './pages/ExamRoom';
 import ExamComplete from './pages/ExamComplete';
+import CandidateLogin from './pages/CandidateLogin';
+import SystemCheckPage from './pages/SystemCheckPage';
+import CandidateRegistration from './pages/CandidateRegistration';
 
 function ProtectedRoute({ children, role }) {
     const { user, loading } = useAuth();
@@ -58,7 +61,10 @@ function AppRoutes() {
                 </ProtectedRoute>
             } />
 
-            {/* Candidate Routes (no auth needed - token-based) */}
+            {/* Candidate Routes (Identity & System Integrity) */}
+            <Route path="/candidate/login" element={<CandidateLogin />} />
+            <Route path="/exam/check/:token" element={<SystemCheckPage />} />
+            <Route path="/exam/register/:token" element={<CandidateRegistration />} />
             <Route path="/exam/:token" element={<ExamLanding />} />
             <Route path="/exam/room/:sessionId" element={<ExamRoom />} />
             <Route path="/exam/complete" element={<ExamComplete />} />

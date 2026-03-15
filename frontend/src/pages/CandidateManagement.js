@@ -42,23 +42,23 @@ export default function CandidateManagement() {
   };
 
   const statusColor = (s) => ({
-    PENDING: 'bg-yellow-100 text-yellow-700',
-    INVITED: 'bg-blue-100 text-blue-700',
-    IN_PROGRESS: 'bg-indigo-100 text-indigo-700',
-    COMPLETED: 'bg-green-100 text-green-700',
-    REJECTED: 'bg-red-100 text-red-700',
-  }[s] || 'bg-gray-100 text-gray-600');
+    PENDING: 'bg-white border border-blue-200 text-blue-700',
+    INVITED: 'bg-blue-50 border border-blue-200 text-blue-800',
+    IN_PROGRESS: 'bg-blue-100 border border-blue-300 text-blue-900',
+    COMPLETED: 'bg-blue-900 text-white',
+    REJECTED: 'bg-slate-50 border border-slate-300 text-slate-400 line-through',
+  }[s] || 'bg-blue-50 text-blue-600');
 
   return (
     <AdminLayout title="Candidate Management"
       breadcrumbs={[{ label: 'Dashboard', path: '/admin' }, { label: 'Candidates' }]}>
 
-      <div className="bg-white rounded-xl shadow-sm overflow-hidden">
+      <div className="bg-white rounded-xl shadow-sm border border-blue-100 overflow-hidden">
         {/* Header */}
-        <div className="px-6 py-4 border-b flex items-center justify-between gap-4">
+        <div className="px-6 py-5 border-b border-blue-50 flex items-center justify-between gap-4 bg-slate-50/50">
           <div className="relative flex-1 max-w-sm">
-            <Search size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" />
-            <input className="input-field pl-9 text-sm" placeholder="Search candidates..."
+            <Search size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-blue-400" />
+            <input className="input-field pl-9 text-sm border-blue-100 focus:border-blue-400" placeholder="Search candidates..."
               value={search} onChange={e => setSearch(e.target.value)} />
           </div>
           <button onClick={() => setShowAdd(!showAdd)}
@@ -69,8 +69,8 @@ export default function CandidateManagement() {
 
         {/* Add Form */}
         {showAdd && (
-          <div className="px-6 py-4 bg-indigo-50 border-b">
-            <h3 className="font-medium text-gray-800 mb-3">Add New Candidate</h3>
+          <div className="px-6 py-5 bg-blue-50/30 border-b border-blue-100">
+            <h3 className="font-bold text-blue-900 mb-4">Add New Candidate</h3>
             <form onSubmit={handleAdd} className="flex gap-3 flex-wrap">
               <input className="input-field flex-1 min-w-[180px]" placeholder="Full Name *"
                 value={form.name} onChange={e => setForm({ ...form, name: e.target.value })} />
@@ -89,32 +89,32 @@ export default function CandidateManagement() {
 
         {/* Table */}
         {loading ? (
-          <div className="flex justify-center py-16">
-            <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-indigo-600"></div>
+          <div className="flex justify-center py-20">
+            <div className="animate-spin rounded-full h-9 w-9 border-b-2 border-blue-900"></div>
           </div>
         ) : filtered.length === 0 ? (
-          <div className="text-center py-16 text-gray-400">
-            <UserCheck size={40} className="mx-auto mb-3 text-gray-300" />
-            <p>{search ? 'No matching candidates' : 'No candidates added yet'}</p>
+          <div className="text-center py-20 text-slate-400 bg-white">
+            <UserCheck size={48} className="mx-auto mb-4 text-blue-100" />
+            <p className="font-medium">{search ? 'No matching candidates' : 'No candidates added yet'}</p>
           </div>
         ) : (
           <table className="w-full">
-            <thead className="bg-gray-50 text-xs text-gray-500 uppercase">
+            <thead className="bg-slate-50 text-xs text-slate-500 uppercase tracking-widest font-bold border-b border-blue-50">
               <tr>
-                <th className="px-6 py-3 text-left">Name</th>
-                <th className="px-6 py-3 text-left">Email</th>
-                <th className="px-6 py-3 text-left">Phone</th>
-                <th className="px-6 py-3 text-left">Status</th>
+                <th className="px-6 py-4 text-left">Name</th>
+                <th className="px-6 py-4 text-left">Email</th>
+                <th className="px-6 py-4 text-left">Phone</th>
+                <th className="px-6 py-4 text-left">Status</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-gray-50">
+            <tbody className="divide-y divide-blue-50">
               {filtered.map(c => (
-                <tr key={c.id} className="hover:bg-gray-50">
-                  <td className="px-6 py-4 font-medium text-gray-800">{c.name}</td>
-                  <td className="px-6 py-4 text-gray-600 flex items-center gap-2">
-                    <Mail size={14} className="text-gray-400" />{c.email}
+                <tr key={c.id} className="hover:bg-blue-50/30 transition-colors">
+                  <td className="px-6 py-4 font-bold text-blue-900">{c.name}</td>
+                  <td className="px-6 py-4 text-slate-600 flex items-center gap-2 font-medium">
+                    <Mail size={14} className="text-blue-300" />{c.email}
                   </td>
-                  <td className="px-6 py-4 text-gray-600">{c.phone || '—'}</td>
+                  <td className="px-6 py-4 text-slate-600 font-medium">{c.phone || '—'}</td>
                   <td className="px-6 py-4">
                     <span className={`px-2 py-1 rounded-full text-xs font-medium ${statusColor(c.status)}`}>
                       {c.status}
@@ -126,7 +126,7 @@ export default function CandidateManagement() {
           </table>
         )}
 
-        <div className="px-6 py-3 bg-gray-50 text-sm text-gray-500">
+        <div className="px-6 py-4 bg-slate-50 border-t border-blue-50 text-xs font-bold text-slate-500 uppercase tracking-wider">
           {filtered.length} of {candidates.length} candidates
         </div>
       </div>

@@ -15,7 +15,14 @@ api.interceptors.request.use(config => {
 api.interceptors.response.use(
   response => response,
   error => {
+    // Global 401 handler
     if (error.response?.status === 401) {
+      // Don't force redirect if the error is from a login endpoint
+      const url = error.config?.url || '';
+      if (url.includes('/auth/admin/login') || url.includes('/auth/candidate/login')) {
+        return Promise.reject(error);
+      }
+
       localStorage.clear();
       window.location.href = '/login';
     }
@@ -27,7 +34,21 @@ api.interceptors.response.use(
 export const authAPI = {
   adminLogin: (data) => api.post('/auth/admin/login', data),
   adminRegister: (data) => api.post('/auth/admin/register', data),
+  candidateLogin: (data) => api.post('/auth/candidate/login', data),
   verifyToken: (token) => api.post(`/auth/candidate/verify?token=${token}`),
+  updateCandidateProfile: (token, profileData, resumeFile) => {
+    const formData = new FormData();
+    formData.append('token', token);
+    formData.append('data', JSON.stringify(profileData));
+    if (resumeFile) {
+      formData.append('resume', resumeFile);
+    }
+    return api.post('/auth/candidate/profile', formData, {
+      headers: {
+        'Content-Type': 'multipart/form-data'
+      }
+    });
+  }
 };
 
 // Admin APIs
@@ -39,7 +60,7 @@ export const adminAPI = {
   getAssessment: (id) => api.get(`/admin/assessments/${id}`),
 
   addCodingQuestion: (assessmentId, data) => api.post(`/admin/assessments/${assessmentId}/coding-questions`, data),
-  addQuizQuestion: (id, data) => api.post(`/admin/assessments/${id}/quiz-questions`, data),
+  addQuizQuestion: (id, data) => api.post(`/admin/quiz-questions`, data),
   generateFromPdf: (file, count = 5) => {
     const formData = new FormData();
     formData.append('file', file);

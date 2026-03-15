@@ -11,4 +11,6 @@ public interface AssessmentCandidateRepository extends JpaRepository<AssessmentC
     Optional<AssessmentCandidate> findByTestToken(String testToken);
 
     Optional<AssessmentCandidate> findByAssessmentIdAndCandidateId(Long assessmentId, Long candidateId);
+
+    Optional<AssessmentCandidate> findByUsernameAndPassword(String username, String password);
 }

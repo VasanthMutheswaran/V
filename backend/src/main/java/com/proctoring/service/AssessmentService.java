@@ -12,10 +12,11 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.util.UUID;
+import java.security.SecureRandom;
 import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Optional;
-import java.util.UUID;
 import java.util.stream.Collectors;
 
 @Service
@@ -212,6 +213,8 @@ public class AssessmentService {
             assessmentRepository.save(assessment);
         }
 
+        String yearSuffix = String.valueOf(LocalDateTime.now().getYear()).substring(2);
+
         for (Long candidateId : candidateIds) {
             Candidate candidate = candidateRepository.findById(candidateId)
                     .orElseThrow(() -> new RuntimeException("Candidate not found: " + candidateId));
@@ -219,44 +222,62 @@ public class AssessmentService {
             Optional<AssessmentCandidate> existing = assessmentCandidateRepository
                     .findByAssessmentIdAndCandidateId(assessmentId, candidateId);
 
-            String token;
+            AssessmentCandidate ac;
             if (existing.isPresent()) {
-                AssessmentCandidate ac = existing.get();
-                token = ac.getTestToken();
+                ac = existing.get();
                 ac.setTokenExpiresAt(LocalDateTime.now().plusDays(7));
-                assessmentCandidateRepository.save(ac);
-                logger.debug("Refreshed token expiry for candidate: {}", candidate.getEmail());
             } else {
-                token = UUID.randomUUID().toString();
-                AssessmentCandidate ac = new AssessmentCandidate();
+                ac = new AssessmentCandidate();
                 ac.setAssessment(assessment);
                 ac.setCandidate(candidate);
-                ac.setTestToken(token);
+                ac.setTestToken(UUID.randomUUID().toString());
                 ac.setTokenExpiresAt(LocalDateTime.now().plusDays(7));
-                assessmentCandidateRepository.save(ac);
-                logger.debug("Created new AssessmentCandidate mapping for candidate: {}", candidate.getEmail());
             }
 
-            // Always ensure candidate is marked as INVITED
+            // Ensure credentials are generated
+            String finalUsername = ac.getUsername();
+            if (finalUsername == null || finalUsername.trim().isEmpty()) {
+                finalUsername = "CA" + yearSuffix + String.format("%02d", candidateId % 100);
+                ac.setUsername(finalUsername);
+            }
+            String finalPassword = ac.getPassword();
+            if (finalPassword == null || finalPassword.trim().isEmpty()) {
+                finalPassword = generateRandomPassword();
+                ac.setPassword(finalPassword);
+            }
+
+            assessmentCandidateRepository.saveAndFlush(ac);
+
             if (candidate.getStatus() == Candidate.CandidateStatus.PENDING) {
                 candidate.setStatus(Candidate.CandidateStatus.INVITED);
                 candidateRepository.save(candidate);
-                logger.debug("Updated candidate status to INVITED for: {}", candidate.getEmail());
             }
 
             try {
-                // Trigger Email
+                logger.info("FINAL CHECK - Invitation for: {} | Username: {} | Password: {}",
+                        candidate.getEmail(), finalUsername, finalPassword);
+
                 emailService.sendTestInvitation(
                         candidate.getEmail(),
                         candidate.getName(),
                         assessment.getTitle(),
-                        token,
+                        finalUsername,
+                        finalPassword,
                         frontendUrl);
             } catch (Exception e) {
                 logger.error("Failed to send invitation to {}: {}", candidate.getEmail(), e.getMessage());
-                // Don't rethrow to ensure assessment/candidate status changes are committed
             }
         }
+    }
+
+    private String generateRandomPassword() {
+        String chars = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789";
+        SecureRandom random = new SecureRandom();
+        StringBuilder sb = new StringBuilder(8);
+        for (int i = 0; i < 8; i++) {
+            sb.append(chars.charAt(random.nextInt(chars.length())));
+        }
+        return sb.toString();
     }
 
     private AssessmentDTO mapToDTO(Assessment a) {

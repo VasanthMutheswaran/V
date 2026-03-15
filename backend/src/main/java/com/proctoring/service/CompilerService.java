@@ -28,8 +28,11 @@ public class CompilerService {
                 return executePython(sourceCode, input, expectedOutput);
             } else if (lang.equals("java")) {
                 return executeJava(sourceCode, input, expectedOutput);
+            } else if (lang.equals("javascript") || lang.equals("node") || lang.equals("js")) {
+                return executeNode(sourceCode, input, expectedOutput);
             } else {
-                return new CompilerResult("ERROR", "", "Local execution only supports Python and Java currently.");
+                return new CompilerResult("ERROR", "",
+                        "Local execution only supports Python, Java, and JavaScript currently.");
             }
         } catch (Exception e) {
             log.error("Local compiler error: {}", e.getMessage());
@@ -44,6 +47,7 @@ public class CompilerService {
         try {
             log.info("Executing Python code using 'python' command...");
             ProcessBuilder pb = new ProcessBuilder("python", tempFile.toString());
+            // Try 'python' first, fallback to 'python3' if it fails with IOException
             try {
                 return runProcess(pb, input, expectedOutput);
             } catch (IOException e) {
@@ -51,6 +55,19 @@ public class CompilerService {
                 pb = new ProcessBuilder("python3", tempFile.toString());
                 return runProcess(pb, input, expectedOutput);
             }
+        } finally {
+            Files.deleteIfExists(tempFile);
+        }
+    }
+
+    private CompilerResult executeNode(String sourceCode, String input, String expectedOutput) throws Exception {
+        Path tempFile = Files.createTempFile("script_", ".js");
+        Files.writeString(tempFile, sourceCode);
+
+        try {
+            log.info("Executing Node.js code...");
+            ProcessBuilder pb = new ProcessBuilder("node", tempFile.toString());
+            return runProcess(pb, input, expectedOutput);
         } finally {
             Files.deleteIfExists(tempFile);
         }
@@ -127,10 +144,20 @@ public class CompilerService {
             log.warn("Process stderr: {}", stderr);
         }
 
-        boolean isCorrect = expectedOutput != null &&
-                stdout.trim().equals(expectedOutput.trim());
+        boolean isCorrect = true;
+        if (expectedOutput != null && !expectedOutput.trim().isEmpty()) {
+            isCorrect = stdout.trim().equals(expectedOutput.trim());
+        }
 
-        String verdict = (process.exitValue() == 0) ? (isCorrect ? "ACCEPTED" : "WRONG_ANSWER") : "RUNTIME_ERROR";
+        String verdict;
+        if (process.exitValue() != 0) {
+            verdict = "RUNTIME_ERROR";
+        } else if (expectedOutput != null && !expectedOutput.trim().isEmpty()) {
+            verdict = isCorrect ? "ACCEPTED" : "WRONG_ANSWER";
+        } else {
+            verdict = "ACCEPTED"; // For simple "Run" without test cases
+        }
+
         log.info("Final verdict: {}", verdict);
 
         return new CompilerResult(verdict, stdout, stderr);

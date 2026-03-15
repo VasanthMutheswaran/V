@@ -24,18 +24,17 @@ export default function AdminRegister() {
     };
 
     return (
-        <div className="min-h-screen gradient-mesh flex items-center justify-center p-4 relative overflow-hidden">
+        <div className="min-h-screen bg-slate-50 flex items-center justify-center p-4 relative overflow-hidden">
             <div className="w-full max-w-md fade-in-up" style={{ position: 'relative', zIndex: 1 }}>
-                <div style={{
-                    position: 'absolute', inset: '-2px', borderRadius: '1.4rem',
-                    background: 'linear-gradient(135deg, rgba(102,126,234,0.5), rgba(118,75,162,0.5))',
-                    filter: 'blur(12px)', zIndex: -1
-                }} />
-
-                <div className="glass-card-light overflow-hidden">
-                    <div style={{ background: 'linear-gradient(135deg, #667eea 0%, #764ba2 100%)', padding: '2rem', textAlign: 'center' }}>
-                        <h1 style={{ color: 'white', fontSize: '1.5rem', fontWeight: 700, margin: 0 }}>Create Admin Account</h1>
-                        <p style={{ color: 'rgba(255,255,255,0.75)', marginTop: '0.25rem', fontSize: '0.9rem' }}>Join the AI Proctoring Platform</p>
+                <div className="bg-white rounded-xl shadow-sm border border-blue-200 overflow-hidden">
+                    <div style={{ background: '#1e3a8a', padding: '2rem', textAlign: 'center', position: 'relative' }}>
+                        <div style={{
+                            position: 'absolute', inset: 0, opacity: 0.1,
+                            backgroundImage: 'linear-gradient(rgba(255,255,255,0.4) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,0.4) 1px, transparent 1px)',
+                            backgroundSize: '24px 24px'
+                        }} />
+                        <h1 style={{ color: 'white', fontSize: '1.5rem', fontWeight: 700, margin: 0, position: 'relative' }}>Create Admin Account</h1>
+                        <p style={{ color: '#bfdbfe', marginTop: '0.25rem', fontSize: '0.9rem', position: 'relative' }}>Join the AI Proctoring Platform</p>
                     </div>
 
                     <div style={{ padding: '2rem' }}>
@@ -87,16 +86,16 @@ export default function AdminRegister() {
                                 </div>
                             </div>
 
-                            <button type="submit" disabled={loading} className="btn-glow" style={{ width: '100%', marginTop: '0.5rem' }}>
+                            <button type="submit" disabled={loading} className="btn-primary" style={{ width: '100%', marginTop: '0.5rem', fontSize: '1rem' }}>
                                 {loading ? 'Creating account...' : 'Create Account →'}
                             </button>
                         </form>
 
-                        <p style={{ marginTop: '1.5rem', textAlign: 'center', fontSize: '0.875rem', color: '#6b7280' }}>
+                        <p style={{ marginTop: '1.5rem', textAlign: 'center', fontSize: '0.875rem', color: '#64748b' }}>
                             Already have an account?{' '}
                             <button
                                 onClick={() => navigate('/login')}
-                                style={{ color: '#667eea', border: 'none', background: 'none', fontWeight: 600, cursor: 'pointer' }}
+                                style={{ color: '#1e3a8a', border: 'none', background: 'none', fontWeight: 700, cursor: 'pointer', textDecoration: 'underline' }}
                             >
                                 Sign in
                             </button>

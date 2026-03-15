@@ -6,10 +6,10 @@ import { FileText, Users, CheckCircle, Clock, Plus, BarChart3, Eye, TrendingUp, 
 import toast from 'react-hot-toast';
 
 const STAT_CONFIGS = [
-  { label: 'Total Assessments', key: 'total', icon: FileText, gradient: 'linear-gradient(135deg, #667eea, #764ba2)', shadow: 'rgba(102,126,234,0.35)', delay: 'fade-in-up-1' },
-  { label: 'Active Now', key: 'active', icon: Zap, gradient: 'linear-gradient(135deg, #10b981, #059669)', shadow: 'rgba(16,185,129,0.35)', delay: 'fade-in-up-2' },
-  { label: 'Live Candidates', key: 'live', icon: Activity, gradient: 'linear-gradient(135deg, #f59e0b, #f97316)', shadow: 'rgba(245,158,11,0.35)', delay: 'fade-in-up-3' },
-  { label: 'Total Candidates', key: 'cands', icon: Users, gradient: 'linear-gradient(135deg, #06b6d4, #3b82f6)', shadow: 'rgba(6,182,212,0.35)', delay: 'fade-in-up-4' },
+  { label: 'Total Assessments', key: 'total', icon: FileText, gradient: '#1e3a8a', shadow: 'rgba(30,58,138,0.1)', delay: 'fade-in-up-1' },
+  { label: 'Active Now', key: 'active', icon: Zap, gradient: '#2563eb', shadow: 'rgba(37,99,235,0.1)', delay: 'fade-in-up-2' },
+  { label: 'Live Candidates', key: 'live', icon: Activity, gradient: '#3b82f6', shadow: 'rgba(59,130,246,0.1)', delay: 'fade-in-up-3' },
+  { label: 'Total Candidates', key: 'cands', icon: Users, gradient: '#60a5fa', shadow: 'rgba(96,165,250,0.1)', delay: 'fade-in-up-4' },
 ];
 
 function StatCard({ config, value }) {
@@ -24,17 +24,17 @@ function StatCard({ config, value }) {
         <Icon size={22} color="white" />
       </div>
       <div>
-        <p style={{ margin: 0, fontSize: '0.8rem', color: '#6b7280', fontWeight: 500, textTransform: 'uppercase', letterSpacing: '0.05em' }}>{config.label}</p>
-        <p style={{ margin: 0, fontSize: '1.9rem', fontWeight: 800, color: '#1e1e2e', lineHeight: 1.1 }}>{value}</p>
+        <p style={{ margin: 0, fontSize: '0.8rem', color: '#64748b', fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.05em' }}>{config.label}</p>
+        <p style={{ margin: 0, fontSize: '1.9rem', fontWeight: 800, color: '#1e3a8a', lineHeight: 1.1 }}>{value}</p>
       </div>
     </div>
   );
 }
 
 const statusStyles = {
-  ACTIVE: { background: 'rgba(16,185,129,0.1)', color: '#059669', border: '1px solid rgba(16,185,129,0.25)' },
-  DRAFT: { background: 'rgba(245,158,11,0.1)', color: '#d97706', border: '1px solid rgba(245,158,11,0.25)' },
-  CLOSED: { background: 'rgba(107,114,128,0.1)', color: '#6b7280', border: '1px solid rgba(107,114,128,0.2)' },
+  ACTIVE: { background: '#eff6ff', color: '#1e40af', border: '1px solid #bfdbfe' },
+  DRAFT: { background: '#f8fafc', color: '#64748b', border: '1px solid #e2e8f0', borderStyle: 'dashed' },
+  CLOSED: { background: '#f1f5f9', color: '#475569', border: '1px solid #cbd5e1' },
 };
 
 export default function AdminDashboard() {
@@ -83,7 +83,7 @@ export default function AdminDashboard() {
     <AdminLayout title="Dashboard" breadcrumbs={[{ label: 'Dashboard' }]}>
       {loading ? (
         <div style={{ display: 'flex', justifyContent: 'center', padding: '5rem 0' }}>
-          <div style={{ width: '44px', height: '44px', border: '3px solid rgba(102,126,234,0.2)', borderTopColor: '#667eea', borderRadius: '50%', animation: 'spin 0.85s linear infinite' }} />
+          <div style={{ width: '44px', height: '44px', border: '3px solid #e2e8f0', borderTopColor: '#1e3a8a', borderRadius: '50%', animation: 'spin 0.85s linear infinite' }} />
           <style>{`@keyframes spin{from{transform:rotate(0deg)}to{transform:rotate(360deg)}}`}</style>
         </div>
       ) : (
@@ -116,25 +116,25 @@ export default function AdminDashboard() {
           {/* Live Activity */}
           <div style={{ marginBottom: '2rem' }}>
             <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '1rem' }}>
-              <div style={{ width: '8px', height: '8px', borderRadius: '50%', background: '#f59e0b', animation: 'pulse 1.5s infinite' }} />
-              <h2 style={{ margin: 0, fontWeight: 700, color: '#1e1e2e', fontSize: '1rem' }}>Live Candidate Activity</h2>
+              <div style={{ width: '8px', height: '8px', borderRadius: '50%', background: '#3b82f6', animation: 'pulse 1.5s infinite' }} />
+              <h2 style={{ margin: 0, fontWeight: 700, color: '#1e3a8a', fontSize: '1.05rem' }}>Live Candidate Activity</h2>
             </div>
-            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))', gap: '1rem' }}>
+            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))', gap: '11rem' }}>
               {candidates.filter(c => c.status === 'IN_PROGRESS').length === 0 ? (
-                <div style={{ padding: '1.5rem', background: 'rgba(0,0,0,0.02)', borderRadius: '1rem', border: '1px dashed #e5e7eb', color: '#9ca3af', fontSize: '0.85rem' }}>
+                <div style={{ padding: '2rem', background: '#f8fafc', borderRadius: '1rem', border: '1px dashed #e2e8f0', color: '#94a3b8', fontSize: '0.88rem', textAlign: 'center' }}>
                   No candidates currently in a test.
                 </div>
               ) : (
                 candidates.filter(c => c.status === 'IN_PROGRESS').map(c => (
-                  <div key={c.id} style={{ background: 'white', padding: '1rem', borderRadius: '1rem', boxShadow: '0 2px 10px rgba(0,0,0,0.03)', border: '1px solid rgba(0,0,0,0.05)', display: 'flex', alignItems: 'center', gap: '12px' }}>
-                    <div style={{ width: '40px', height: '40px', borderRadius: '50%', background: 'rgba(245,158,11,0.1)', display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#f59e0b' }}>
-                      <Activity size={18} />
+                  <div key={c.id} style={{ background: 'white', padding: '1.1rem', borderRadius: '1rem', boxShadow: '0 1px 3px rgba(0,0,0,0.05)', border: '1px solid #e2e8f0', display: 'flex', alignItems: 'center', gap: '14px' }}>
+                    <div style={{ width: '42px', height: '42px', borderRadius: '50%', background: '#eff6ff', display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#1e40af' }}>
+                      <Activity size={19} />
                     </div>
                     <div style={{ flex: 1, minWidth: 0 }}>
-                      <p style={{ margin: 0, fontWeight: 600, fontSize: '0.9rem', color: '#1e1e2e', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{c.name}</p>
-                      <p style={{ margin: 0, fontSize: '0.75rem', color: '#6b7280' }}>Testing in progress...</p>
+                      <p style={{ margin: 0, fontWeight: 700, fontSize: '0.95rem', color: '#0f172a', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{c.name}</p>
+                      <p style={{ margin: 0, fontSize: '0.78rem', color: '#64748b' }}>Testing in progress...</p>
                     </div>
-                    <div style={{ padding: '4px 8px', borderRadius: '6px', background: '#fef3c7', color: '#d97706', fontSize: '0.7rem', fontWeight: 700 }}>LIVE</div>
+                    <div style={{ padding: '4px 10px', borderRadius: '6px', background: '#dcfce7', color: '#15803d', fontSize: '0.68rem', fontWeight: 800, letterSpacing: '0.03em' }}>LIVE</div>
                   </div>
                 ))
               )}
@@ -143,23 +143,23 @@ export default function AdminDashboard() {
           <style>{`@keyframes pulse{0%{opacity:1}50%{opacity:0.4}100%{opacity:1}}`}</style>
 
           {/* Assessments Table */}
-          <div style={{ background: 'white', borderRadius: '1rem', boxShadow: '0 2px 20px rgba(0,0,0,0.06)', overflow: 'hidden', border: '1px solid rgba(0,0,0,0.04)' }}>
-            <div style={{ padding: '1.1rem 1.5rem', borderBottom: '1px solid #f3f4f6', display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-              <h2 style={{ margin: 0, fontWeight: 700, color: '#1e1e2e', fontSize: '1rem' }}>All Assessments</h2>
+          <div style={{ background: 'white', borderRadius: '1rem', boxShadow: '0 4px 25px rgba(30,58,138,0.04)', overflow: 'hidden', border: '1px solid #e2e8f0' }}>
+            <div style={{ padding: '1.25rem 1.5rem', borderBottom: '1px solid #f1f5f9', display: 'flex', alignItems: 'center', justifyContent: 'space-between', background: '#f8fafc' }}>
+              <h2 style={{ margin: 0, fontWeight: 700, color: '#1e3a8a', fontSize: '1.05rem' }}>All Assessments</h2>
               <button
                 onClick={() => navigate('/admin/assessments/create')}
-                style={{ display: 'flex', alignItems: 'center', gap: '4px', background: 'none', border: 'none', color: '#667eea', cursor: 'pointer', fontSize: '0.85rem', fontWeight: 600 }}
+                style={{ display: 'flex', alignItems: 'center', gap: '4px', background: 'none', border: 'none', color: '#2563eb', cursor: 'pointer', fontSize: '0.87rem', fontWeight: 700 }}
               >
-                <Plus size={14} /> New
+                <Plus size={15} /> New
               </button>
             </div>
 
             {assessments.length === 0 ? (
-              <div style={{ textAlign: 'center', padding: '4rem 1rem' }}>
-                <div style={{ width: '64px', height: '64px', background: 'rgba(102,126,234,0.1)', borderRadius: '16px', display: 'flex', alignItems: 'center', justifyContent: 'center', margin: '0 auto 1rem' }}>
-                  <FileText size={28} color="#667eea" />
+              <div style={{ textAlign: 'center', padding: '5rem 1rem' }}>
+                <div style={{ width: '70px', height: '70px', background: '#eff6ff', borderRadius: '20px', display: 'flex', alignItems: 'center', justifyContent: 'center', margin: '0 auto 1.25rem' }}>
+                  <FileText size={32} color="#3b82f6" />
                 </div>
-                <p style={{ color: '#6b7280', marginBottom: '1rem' }}>No assessments yet. Create your first one!</p>
+                <p style={{ color: '#64748b', marginBottom: '1.5rem', fontSize: '0.95rem' }}>No assessments yet. Create your first one!</p>
                 <button onClick={() => navigate('/admin/assessments/create')} className="btn-primary">
                   Create Assessment
                 </button>
@@ -168,9 +168,9 @@ export default function AdminDashboard() {
               <div style={{ overflowX: 'auto' }}>
                 <table style={{ width: '100%', borderCollapse: 'collapse' }}>
                   <thead>
-                    <tr style={{ background: '#fafafa' }}>
+                    <tr style={{ background: '#f8fafc' }}>
                       {['Title', 'Duration', 'Questions', 'Status', 'Actions'].map(h => (
-                        <th key={h} style={{ padding: '0.75rem 1.5rem', textAlign: 'left', fontSize: '0.72rem', color: '#9ca3af', fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.06em' }}>{h}</th>
+                        <th key={h} style={{ padding: '0.875rem 1.5rem', textAlign: 'left', fontSize: '0.74rem', color: '#64748b', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.08em' }}>{h}</th>
                       ))}
                     </tr>
                   </thead>
@@ -186,11 +186,13 @@ export default function AdminDashboard() {
                         onMouseEnter={e => e.currentTarget.style.background = '#fafbff'}
                         onMouseLeave={e => e.currentTarget.style.background = 'transparent'}
                       >
-                        <td style={{ padding: '1rem 1.5rem', fontWeight: 600, color: '#1e1e2e', fontSize: '0.9rem' }}>{a.title}</td>
-                        <td style={{ padding: '1rem 1.5rem', color: '#6b7280', display: 'flex', alignItems: 'center', gap: '5px' }}>
-                          <Clock size={13} color="#9ca3af" /> {a.durationMinutes} min
+                        <td style={{ padding: '1.1rem 1.5rem', fontWeight: 700, color: '#1e3a8a', fontSize: '0.95rem' }}>{a.title}</td>
+                        <td style={{ padding: '1.1rem 1.5rem', color: '#64748b', fontSize: '0.9rem' }}>
+                          <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
+                            <Clock size={14} color="#3b82f6" /> {a.durationMinutes} min
+                          </div>
                         </td>
-                        <td style={{ padding: '1rem 1.5rem', color: '#6b7280' }}>
+                        <td style={{ padding: '1.1rem 1.5rem', color: '#64748b', fontSize: '0.9rem' }}>
                           {(a.totalCodingQuestions || 0) + (a.totalQuizQuestions || 0)} total
                         </td>
                         <td style={{ padding: '1rem 1.5rem' }}>
@@ -201,19 +203,20 @@ export default function AdminDashboard() {
                             {a.status}
                           </span>
                         </td>
-                        <td style={{ padding: '1rem 1.5rem' }}>
-                          <div style={{ display: 'flex', gap: '1rem' }}>
-                            <Link to={`/admin/assessments/${a.id}`} style={{ color: '#667eea', display: 'flex', alignItems: 'center', gap: '4px', fontSize: '0.84rem', fontWeight: 500, textDecoration: 'none' }}>
-                              <Eye size={14} /> View
+                        <td style={{ padding: '1.1rem 1.5rem' }}>
+                          <div style={{ display: 'flex', gap: '1.25rem' }}>
+                            <Link to={`/admin/assessments/${a.id}`} style={{ color: '#1e40af', display: 'flex', alignItems: 'center', gap: '5px', fontSize: '0.86rem', fontWeight: 700, textDecoration: 'none' }} className="hover:text-blue-600 hover:underline" >
+                              <Eye size={15} /> View
                             </Link>
-                            <Link to={`/admin/results/${a.id}`} style={{ color: '#10b981', display: 'flex', alignItems: 'center', gap: '4px', fontSize: '0.84rem', fontWeight: 500, textDecoration: 'none' }}>
-                              <BarChart3 size={14} /> Results
+                            <Link to={`/admin/results/${a.id}`} style={{ color: '#1e40af', display: 'flex', alignItems: 'center', gap: '5px', fontSize: '0.86rem', fontWeight: 700, textDecoration: 'none' }} className="hover:text-blue-600 hover:underline" >
+                              <BarChart3 size={15} /> Results
                             </Link>
                             <button
                               onClick={() => handleDelete(a.id, a.title)}
-                              style={{ background: 'none', border: 'none', color: '#ef4444', display: 'flex', alignItems: 'center', gap: '4px', fontSize: '0.84rem', fontWeight: 500, cursor: 'pointer', padding: 0 }}
+                              style={{ background: 'none', border: 'none', color: '#94a3b8', display: 'flex', alignItems: 'center', gap: '5px', fontSize: '0.86rem', fontWeight: 700, cursor: 'pointer', padding: 0 }}
+                              className="hover:text-red-600 transition-colors"
                             >
-                              <Trash2 size={14} /> Delete
+                              <Trash2 size={15} /> Delete
                             </button>
                           </div>
                         </td>

@@ -7,6 +7,11 @@ public class ResultDTO {
     private Long sessionId;
     private String candidateName;
     private String candidateEmail;
+    private String firstName;
+    private String lastName;
+    private String phone;
+    private String countryCode;
+    private String resumeUrl;
     private int quizScore;
     private int quizTotal;
     private int codingScore;
@@ -47,6 +52,46 @@ public class ResultDTO {
 
     public void setCandidateEmail(String candidateEmail) {
         this.candidateEmail = candidateEmail;
+    }
+
+    public String getFirstName() {
+        return firstName;
+    }
+
+    public void setFirstName(String firstName) {
+        this.firstName = firstName;
+    }
+
+    public String getLastName() {
+        return lastName;
+    }
+
+    public void setLastName(String lastName) {
+        this.lastName = lastName;
+    }
+
+    public String getPhone() {
+        return phone;
+    }
+
+    public void setPhone(String phone) {
+        this.phone = phone;
+    }
+
+    public String getCountryCode() {
+        return countryCode;
+    }
+
+    public void setCountryCode(String countryCode) {
+        this.countryCode = countryCode;
+    }
+
+    public String getResumeUrl() {
+        return resumeUrl;
+    }
+
+    public void setResumeUrl(String resumeUrl) {
+        this.resumeUrl = resumeUrl;
     }
 
     public int getQuizScore() {

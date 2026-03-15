@@ -27,7 +27,7 @@ public class EmailService {
 
   @Async
   public void sendTestInvitation(String toEmail, String candidateName,
-      String assessmentTitle, String testToken,
+      String assessmentTitle, String username, String password,
       String frontendUrl) {
     try {
       log.info("Preparing to send invitation to {} from {}", toEmail, fromEmail);
@@ -38,9 +38,9 @@ public class EmailService {
       helper.setTo(toEmail);
       helper.setSubject("You're Invited: " + assessmentTitle + " - Assessment");
 
-      String testLink = frontendUrl + "/exam/" + testToken;
+      String testLink = frontendUrl + "/candidate/login";
       log.debug("Built test link: {}", testLink);
-      String htmlContent = buildInvitationEmail(candidateName, assessmentTitle, testLink);
+      String htmlContent = buildInvitationEmail(candidateName, assessmentTitle, username, password, testLink);
 
       helper.setText(htmlContent, true);
       log.info("Attempting to send message...");
@@ -72,33 +72,52 @@ public class EmailService {
     }
   }
 
-  private String buildInvitationEmail(String name, String title, String link) {
+  private String buildInvitationEmail(String name, String title, String username, String password, String link) {
     return """
         <html>
-        <body style="font-family: Arial, sans-serif; background: #f4f6f9; padding: 20px;">
-          <div style="max-width: 600px; margin: auto; background: white; border-radius: 12px; overflow: hidden; box-shadow: 0 4px 20px rgba(0,0,0,0.1);">
-            <div style="background: linear-gradient(135deg, #667eea, #764ba2); padding: 30px; text-align: center;">
-              <h1 style="color: white; margin: 0;">Assessment Invitation</h1>
+        <body style="font-family: Arial, sans-serif; background: #f8fafc; padding: 40px 20px;">
+          <div style="max-width: 550px; margin: auto; background: white; border-radius: 16px; overflow: hidden; border: 1px solid #e2e8f0; box-shadow: 0 10px 25px rgba(0,0,0,0.05);">
+            <div style="background: #6d28d9; padding: 40px; text-align: center;">
+              <h1 style="color: white; margin: 0; font-size: 24px; text-transform: uppercase; letter-spacing: 3px; font-weight: 900;">Assessment Portal</h1>
             </div>
-            <div style="padding: 30px;">
-              <h2 style="color: #333;">Hello, %s!</h2>
-              <p style="color: #666; font-size: 16px;">You have been invited to take the following assessment:</p>
-              <div style="background: #f0f4ff; border-left: 4px solid #667eea; padding: 15px; margin: 20px 0; border-radius: 4px;">
-                <h3 style="color: #667eea; margin: 0;">%s</h3>
+            <div style="padding: 40px;">
+              <p style="color: #64748b; font-size: 14px; font-weight: 700; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 8px;">Invitation for</p>
+              <h2 style="color: #6d28d9; margin: 0 0 24px 0; font-size: 22px;">%s</h2>
+
+              <p style="color: #475569; font-size: 16px; line-height: 1.6;">Hello <b>%s</b>, you have been registered for a secure assessment. Please use the following credentials to access the examination room.</p>
+
+              <div style="background: #f5f3ff; border-radius: 12px; padding: 24px; margin: 32px 0; border: 1px solid #ddd6fe;">
+                <div style="margin-bottom: 16px;">
+                  <span style="color: #64748b; font-size: 11px; font-weight: 900; text-transform: uppercase; letter-spacing: 1.5px; display: block; margin-bottom: 4px;">Candidate ID</span>
+                  <span style="color: #6d28d9; font-size: 18px; font-family: monospace; font-weight: 700;">%s</span>
+                </div>
+                <div>
+                  <span style="color: #64748b; font-size: 11px; font-weight: 900; text-transform: uppercase; letter-spacing: 1.5px; display: block; margin-bottom: 4px;">Access Password</span>
+                  <span style="color: #6d28d9; font-size: 18px; font-family: monospace; font-weight: 700;">%s</span>
+                </div>
               </div>
-              <p style="color: #666;">Click the button below to start your assessment. Make sure you are in a quiet environment with a stable internet connection.</p>
-              <div style="text-align: center; margin: 30px 0;">
-                <a href="%s" style="background: linear-gradient(135deg, #667eea, #764ba2); color: white; padding: 14px 32px; text-decoration: none; border-radius: 8px; font-size: 16px; font-weight: bold;">Start Assessment</a>
+
+              <div style="margin-bottom: 32px;">
+                <h3 style="color: #6d28d9; font-size: 12px; text-transform: uppercase; letter-spacing: 2px; margin-bottom: 12px; border-bottom: 2px solid #f5f3ff; padding-bottom: 8px;">Security Requirements</h3>
+                <ul style="color: #475569; font-size: 13px; line-height: 1.8; padding-left: 20px; margin: 0;">
+                  <li>Login via the secure portal link below.</li>
+                  <li>Complete the mandatory System Integrity Check.</li>
+                  <li>Ensure your camera and microphone are operational.</li>
+                  <li>Switching tabs or exiting fullscreen will flag a violation.</li>
+                </ul>
               </div>
-              <p style="color: #999; font-size: 14px;">If the button doesn't work, copy this link: <a href="%s">%s</a></p>
-              <hr style="border: none; border-top: 1px solid #eee; margin: 20px 0;">
-              <p style="color: #999; font-size: 12px;">This link is unique to you. Do not share it with anyone.</p>
+
+              <div style="text-align: center;">
+                <a href="%s" style="display: block; background: #6d28d9; color: white; padding: 18px; text-decoration: none; border-radius: 12px; font-size: 14px; font-weight: 900; text-transform: uppercase; letter-spacing: 2px; box-shadow: 0 4px 12px rgba(109,40,217,0.2);">Login to Assessment Room</a>
+              </div>
+
+              <p style="color: #94a3b8; font-size: 11px; text-align: center; margin-top: 32px; font-weight: 600;">Secure Delivery Protocol • Automated System Notification</p>
             </div>
           </div>
         </body>
         </html>
         """
-        .formatted(name, title, link, link, link);
+        .formatted(title, name, username, password, link);
   }
 
   private String buildResultEmail(String name, int score, String verdict) {
